@@ -1,0 +1,23 @@
+From zero to a large model stretched across multiple GPUs.
+At the beginning was just an idea to touch nvidia GPU;).
+I wanted to install drivers on clean OS and be sure that it really 'do something' in GPU... pure curiosity
+
+As I curently do not have access to any physical HW with nvidia GPU, I decided to use AWS EC2 instance with GPU for now.
+I spined up:
+- g6.xlarge with 4 vCPU, 16G RAM, 100G SSD
+- with Nvidia L4 GPU, 24Gb VRAM
+- with fresh new Ubuntu 22.04 LTS
+
+Btw, It will never stop fascinating me, how quickly I can get some read-to-use resource by writing few lines in main.tf and running 'terraform apply'...
+
+And then my exploration path followed:
+- Install nvidia drivers and CUDA
+- Play with python and PyTorch to compute some matrix multiplications on GPU
+- Try to reach GPU from docker container
+- Install another inference engine in docker - vLLM
+- add second indentical EC2 instance
+- stretch bigger model across two GPUs (LLM Model big enough to NOT fit into single GPU memory)
+
+Probably nothing extraordinary, but at least I feel somehow better now;)
+
+Who cares, can follow my experiments here:...

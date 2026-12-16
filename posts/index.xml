@@ -6,8 +6,15 @@
     <description>Recent content in Posts on sbezo.github.io</description>
     <generator>Hugo -- 0.149.0-DEV</generator>
     <language>en-us</language>
-    <lastBuildDate>Sun, 06 Dec 2026 19:43:42 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 13:44:24 +0000</lastBuildDate>
     <atom:link href="https://sbezo.github.io/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Running one LLM across two GPUs</title>
+      <link>https://sbezo.github.io/posts/gpu_lab/</link>
+      <pubDate>Fri, 11 Dec 2026 13:44:24 +0000</pubDate>
+      <guid>https://sbezo.github.io/posts/gpu_lab/</guid>
+      <description>From NVIDIA drivers to distributed LLM inference, step by step</description>
+    </item>
     <item>
       <title>From a local AI agent to an n8n workflow</title>
       <link>https://sbezo.github.io/posts/n8n_workflow/</link>

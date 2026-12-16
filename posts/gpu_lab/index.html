@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>Running one LLM across two GPUs | sbezo.github.io</title>
+<meta name="keywords" content="">
+<meta name="description" content="From NVIDIA drivers to distributed LLM inference, step by step">
+<meta name="author" content="">
+<link rel="canonical" href="https://sbezo.github.io/posts/gpu_lab/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.8fe10233a706bc87f2e08b3cf97b8bd4c0a80f10675a143675d59212121037c0.css" integrity="sha256-j&#43;ECM6cGvIfy4Is8&#43;XuL1MCoDxBnWhQ2ddWSEhIQN8A=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://sbezo.github.io/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://sbezo.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://sbezo.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://sbezo.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://sbezo.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://sbezo.github.io/posts/gpu_lab/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .list:not(.dark)::-webkit-scrollbar-track {
+                background: 0 0;
+            }
+
+            .list:not(.dark)::-webkit-scrollbar-thumb {
+                border-color: var(--theme);
+            }
+        }
+
+    </style>
+</noscript>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.css" integrity="sha384-MlJdn/WNKDGXveldHDdyRP1R4CTHr3FeuDNfhsLPYrq2t0UBkUdK2jyTnXPEK1NQ" crossorigin="anonymous">
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.js" integrity="sha384-VQ8d8WVFw0yHhCk5E8I86oOhv48xLpnDZx5T9GogA/Y84DcCKWXDmSDfn13bzFZY" crossorigin="anonymous"></script>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/contrib/auto-render.min.js" integrity="sha384-+XBljXPPiv+OzfbB3cVmLHf4hdUFHlWNZN5spNQ7rmHTXpd7WvJum6fIACpNNfIR" crossorigin="anonymous"
+    onload="renderMathInElement(document.body);"></script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    renderMathInElement(document.body, {
+        delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+        ]
+    });
+});
+</script>
+
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-X37ESW6JQL"></script>
+      <script>
+        var doNotTrack = false;
+        if ( false ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-X37ESW6JQL');
+        }
+      </script><meta property="og:url" content="https://sbezo.github.io/posts/gpu_lab/">
+  <meta property="og:site_name" content="sbezo.github.io">
+  <meta property="og:title" content="Running one LLM across two GPUs">
+  <meta property="og:description" content="From NVIDIA drivers to distributed LLM inference, step by step">
+  <meta property="og:locale" content="en-us">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-12-11T13:44:24+00:00">
+    <meta property="article:modified_time" content="2026-12-11T13:44:24+00:00">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Running one LLM across two GPUs">
+<meta name="twitter:description" content="From NVIDIA drivers to distributed LLM inference, step by step">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "https://sbezo.github.io/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Running one LLM across two GPUs",
+      "item": "https://sbezo.github.io/posts/gpu_lab/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Running one LLM across two GPUs",
+  "name": "Running one LLM across two GPUs",
+  "description": "From NVIDIA drivers to distributed LLM inference, step by step",
+  "keywords": [
+    
+  ],
+  "articleBody": "My ultimate goal in this lab was to stretch a large LLM across two AWS EC2 instances (each with its own GPU).\nSomething like this:\nWhy?\nI had no experience with NVIDIA GPUs before this lab, and I wanted to explore the topic. I usually need a goal to work towards ;)\nI also find that when starting a new topic, I’m more likely to record all the details. Later, everything seems too trivial to write down :)\nSo I will guide you step by step through my journey…\nTerraform Clicking around the AWS console is a pain for me, and I want to keep costs reasonable, so I manage my AWS resources with Terraform and the AWS CLI.\nPrerequisites:\nTerraform and AWS CLI installed An AWS account with the necessary IAM permissions I use AWS CLI v2 with browser-based authentication (aws login) and MFA for local automation scripts An SSH key pair, referenced in the Terraform file I started by creating a working folder for my Terraform main.tf file on my home laptop.\nmkdir GPU_lab cd GPU_lab code . Inside the folder, I placed my main.tf file.\nI started with a single EC2 instance and added the second one later.\nHere are the most important specifications of the new EC2 instances:\nComponent Parameter AWS eu-central-1a EC2 2 × g6.xlarge, 4 vCPU and 16 GiB RAM GPU 1 × NVIDIA L4 per EC2; 24GiB VRAM OS Ubuntu Server 24.04 LTS, x86_64 AMI ami-097e7218dec2c9c44 Disk 100 GiB encrypted gp3 per EC2 Why g6.xlarge?\nIt is the smallest EC2 instance with a full NVIDIA card. It is also possible to spin up smaller instances, but they have just a fraction of an L4 card (such as 1/8 with 3 GiB of VRAM), and you need special drivers. I wanted “my own” card and to use a clean Ubuntu server without any AWS drivers to simulate an on-premises environment.\nSome files are folded for better readability, so don’t miss them.\nClick to see my complete `main.tf` file variable \"my_home_ip\" { description = \"Home public IPv4 CIDR allowed to access the GPU lab.\" type = string } provider \"aws\" { region = \"eu-central-1\" profile = \"admin\" } resource \"aws_vpc\" \"Sandbox\" { cidr_block = \"10.10.0.0/16\" tags = { Name = \"Sandbox-VPC\" } } resource \"aws_subnet\" \"mgmt_subnet\" { vpc_id = aws_vpc.Sandbox.id cidr_block = \"10.10.1.0/24\" availability_zone = \"eu-central-1a\" tags = { Name = \"mgmt_subnet-eu-central-1a\" } } resource \"aws_security_group\" \"Sandbox-Security-Group\" { name = \"Sandbox-Security-Group\" description = \"Security group for Sandbox VM\" vpc_id = aws_vpc.Sandbox.id tags = { Name = \"Sandbox-Security-Group\" } ingress { from_port = 0 to_port = 0 protocol = \"All\" cidr_blocks = [var.my_home_ip] } ingress { description = \"GPU lab inter-node communication\" from_port = 0 to_port = 0 protocol = \"-1\" self = true } egress { from_port = 0 to_port = 0 protocol = \"All\" cidr_blocks = [\"0.0.0.0/0\"] } } # Create an Internet Gateway resource \"aws_internet_gateway\" \"Sandbox-Internet-Gateway\" { vpc_id = aws_vpc.Sandbox.id tags = { Name = \"Sandbox-Internet-Gateway\" } } # Create a Route Table for the VPC resource \"aws_route_table\" \"Sandbox-Route-Table\" { vpc_id = aws_vpc.Sandbox.id tags = { Name = \"Sandbox-Route-Table\" } } # Add a Route to the Internet Gateway in the Route Table resource \"aws_route\" \"Sandbox-Route\" { route_table_id = aws_route_table.Sandbox-Route-Table.id destination_cidr_block = \"0.0.0.0/0\" gateway_id = aws_internet_gateway.Sandbox-Internet-Gateway.id } # Associate the Management Route Table with the Subnet resource \"aws_route_table_association\" \"Sandbox-Route-Table-Association\" { subnet_id = aws_subnet.mgmt_subnet.id route_table_id = aws_route_table.Sandbox-Route-Table.id } # ami-097e7218dec2c9c44 # Ubuntu Server 24.04 LTS (HVM),EBS General Purpose (SSD) Volume Type resource \"aws_instance\" \"gpu-01\" { ami = \"ami-097e7218dec2c9c44\" instance_type = \"g6.xlarge\" subnet_id = aws_subnet.mgmt_subnet.id vpc_security_group_ids = [aws_security_group.Sandbox-Security-Group.id] availability_zone = \"eu-central-1a\" associate_public_ip_address = true key_name = \"key-pair-2025\" user_data = \u003c\u003c-EOF #cloud-config hostname: gpu-node-01 preserve_hostname: false manage_etc_hosts: true EOF tags = { Name = \"gpu-node-01\" } # gp3 is general purpose SSD root_block_device { volume_size = 100 volume_type = \"gp3\" encrypted = true delete_on_termination = true } metadata_options { http_tokens = \"required\" # Enforce IMDSv2 http_put_response_hop_limit = 1 # Limit metadata access to the instance itself http_endpoint = \"enabled\" } } resource \"aws_instance\" \"gpu-02\" { ami = \"ami-097e7218dec2c9c44\" instance_type = \"g6.xlarge\" subnet_id = aws_subnet.mgmt_subnet.id vpc_security_group_ids = [aws_security_group.Sandbox-Security-Group.id] availability_zone = \"eu-central-1a\" associate_public_ip_address = true key_name = \"key-pair-2025\" user_data = \u003c\u003c-EOF #cloud-config hostname: gpu-node-02 preserve_hostname: false manage_etc_hosts: true EOF tags = { Name = \"gpu-node-02\" } # gp3 is general purpose SSD root_block_device { volume_size = 100 volume_type = \"gp3\" encrypted = true delete_on_termination = true } metadata_options { http_tokens = \"required\" # Enforce IMDSv2 http_put_response_hop_limit = 1 # Limit metadata access to the instance itself http_endpoint = \"enabled\" } } output \"gpu_nodes\" { value = { node01 = { id = aws_instance.gpu-01.id private_ip = aws_instance.gpu-01.private_ip public_ip = aws_instance.gpu-01.public_ip } node02 = { id = aws_instance.gpu-02.id private_ip = aws_instance.gpu-02.private_ip public_ip = aws_instance.gpu-02.public_ip } } } . You will also need a terraform.tfvars file containing the public IP address from which you will configure the new EC2 instances.\nmy_home_ip = \"x.x.x.x/32\" One important step before spinning up a new EC2 instance with an NVIDIA L4 card:\nYou need to request this resource from AWS in the AWS console: Service Quotas console \u003e Select the AWS Region \u003e AWS services → Amazon Elastic Compute Cloud (Amazon EC2) \u003e Running On-Demand G and VT instances \u003e Enter your desired total vCPU limit (8 in my case).\nThey open a case and allow you to request G-series EC2 instances with GPUs once it is approved.\nIt took around 4 hours in my case.\nNow it’s finally time to spin up a shiny new EC2 instance:\nDon’t forget to authenticate with aws login first.\nterraform init terraform plan terraform apply AWS CLI Here are a few useful commands to make life with AWS easier:\n# review the instance id and public ip address: aws ec2 describe-instances --query \"Reservations[].Instances[].[InstanceId, State.Name]\" aws ec2 describe-instances --query 'Reservations[].Instances[].PublicIpAddress' --output text # start/stop instance: aws ec2 stop-instances --instance-ids aws ec2 start-instances --instance-ids # connect to device via ssh: ssh -i ubuntu@ # Another useful command: terraform output gpu_nodes Now you should have terminal access to the new EC2 instance (or both, if you created both).\nIs the NVIDIA GPU really there? Try this:\nubuntu@gpu-node-01:~$ lspci | grep NVIDIA 31:00.0 3D controller: NVIDIA Corporation AD104GL [L4] (rev a1) Yes, mine is:)\nDrivers Let’s continue with the driver installation…\nI found mine here: https://www.nvidia.com/en-eu/drivers/\nsudo apt update sudo apt install -y linux-headers-$(uname -r) build-essential dkms \\ wget ca-certificates curl gnupg2 wget 'https://us.download.nvidia.com/tesla/620.70.10/nvidia-driver-local-repo-ubuntu2404-620.70.10_1.0-1_amd64.deb' sudo dpkg -i nvidia-driver-local-repo-ubuntu2404-620.70.10_1.0-1_amd64.deb sudo cp /var/nvidia-driver-local-repo-ubuntu2404-620.70.10/nvidia-driver-*-keyring.gpg /usr/share/keyrings/ sudo apt update sudo apt install -y nvidia-open nvtop sudo reboot And now check with nvidia-smi.\nHere is mine: Let’s put the GPU to work! You can skip this step. It isn’t necessary for the final goal, but I wanted to see whether I could put the GPU to work with some Python calculations.\nI installed Python, venv, NumPy, and PyTorch for testing:\nsudo apt install -y python3-venv mkdir ~/gpu-lab-venv cd ~/gpu-lab-venv python3 -m venv .venv source .venv/bin/activate pip install torch pip install numpy Then I created this simple Python script, gpu_test.py, to measure matrix multiplication time on the GPU and CPU:\nClick to see my complete `gpu_test.py` file import torch import time opakovania = 10 a = torch.rand(4000, 4000, device=\"cuda\") b = torch.rand(4000, 4000, device=\"cuda\") torch.cuda.synchronize() start = time.perf_counter() for counter in range(opakovania): c = a @ b torch.cuda.synchronize() trvanie = time.perf_counter() - start print('gpu time...', trvanie) a = torch.rand(4000, 4000, device=\"cpu\") b = torch.rand(4000, 4000, device=\"cpu\") start = time.perf_counter() for counter in range(opakovania): c = a @ b trvanie = time.perf_counter() - start print('cpu time...', trvanie) Run it with:\npython3 gpu_test.py My results were:\ngpu time... 0.15601975600020523 cpu time... 6.204502119000608 So the GPU really works :)\nAccessing the GPU from Docker For this, I need the NVIDIA Container Toolkit.\nIt simply lets Docker containers access your NVIDIA GPU.\nI followed: https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html\nFirst, Docker itself:\nsudo install -m 0755 -d /etc/apt/keyrings sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg \\ -o /etc/apt/keyrings/docker.asc sudo chmod a+r /etc/apt/keyrings/docker.asc sudo tee /etc/apt/sources.list.d/docker.sources \u003e /dev/null \u003c",
+  "wordCount" : "2249",
+  "inLanguage": "en",
+  "datePublished": "2026-12-11T13:44:24Z",
+  "dateModified": "2026-12-11T13:44:24Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://sbezo.github.io/posts/gpu_lab/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "sbezo.github.io",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://sbezo.github.io/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+
+<body class="" id="top">
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.body.classList.add('dark');
+    } else if (localStorage.getItem("pref-theme") === "light") {
+        document.body.classList.remove('dark')
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.body.classList.add('dark');
+    }
+
+</script>
+
+<header class="header">
+    <nav class="nav">
+        <div class="logo">
+            <a href="https://sbezo.github.io/" accesskey="h" title="sbezo.github.io (Alt + H)">sbezo.github.io</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu">
+            <li>
+                <a href="https://sbezo.github.io/posts/" title="Posts">
+                    <span>Blog</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://sbezo.github.io/tags/" title="Tags">
+                    <span>Tags</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      Running one LLM across two GPUs
+    </h1>
+    <div class="post-meta"><span title='2026-12-11 13:44:24 +0000 UTC'>December 11, 2026</span>
+
+</div>
+  </header> 
+  <div class="post-content"><p>My ultimate goal in this lab was to stretch a large LLM across two AWS EC2 instances (each with its own GPU).</p>
+<p>Something like this:</p>
+<p><img loading="lazy" src="/img/GPU_6.png"></p>
+<p><strong>Why?</strong><br>
+I had no experience with NVIDIA GPUs before this lab, and I wanted to explore the topic. I usually need a goal to work towards ;)<br>
+I also find that when starting a new topic, I&rsquo;m more likely to record all the details. Later, everything seems too trivial to write down :)</p>
+<p>So I will guide you step by step through my journey&hellip;</p>
+<h2 id="terraform">Terraform<a hidden class="anchor" aria-hidden="true" href="#terraform">#</a></h2>
+<p>Clicking around the AWS console is a pain for me, and I want to keep costs reasonable, so I manage my AWS resources with Terraform and the AWS CLI.</p>
+<blockquote>
+<p>Prerequisites:</p>
+<ul>
+<li>Terraform and AWS CLI installed</li>
+<li>An AWS account with the necessary IAM permissions</li>
+<li>I use AWS CLI v2 with browser-based authentication (<code>aws login</code>) and MFA for local automation scripts</li>
+<li>An SSH key pair, referenced in the Terraform file</li>
+</ul></blockquote>
+<p>I started by creating a working folder for my Terraform <code>main.tf</code> file on my home laptop.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>mkdir GPU_lab
+</span></span><span style="display:flex;"><span>cd GPU_lab
+</span></span><span style="display:flex;"><span>code .
+</span></span></code></pre></div><p>Inside the folder, I placed my <code>main.tf</code> file.</p>
+<blockquote>
+<p>I started with a single EC2 instance and added the second one later.</p></blockquote>
+<p>Here are the most important specifications of the new EC2 instances:</p>
+<table>
+  <thead>
+      <tr>
+          <th>Component</th>
+          <th>Parameter</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>AWS</td>
+          <td>eu-central-1a</td>
+      </tr>
+      <tr>
+          <td>EC2</td>
+          <td>2 × g6.xlarge, 4 vCPU and 16 GiB RAM</td>
+      </tr>
+      <tr>
+          <td>GPU</td>
+          <td>1 × NVIDIA L4 per EC2; 24GiB VRAM</td>
+      </tr>
+      <tr>
+          <td>OS</td>
+          <td>Ubuntu Server 24.04 LTS, x86_64</td>
+      </tr>
+      <tr>
+          <td>AMI</td>
+          <td>ami-097e7218dec2c9c44</td>
+      </tr>
+      <tr>
+          <td>Disk</td>
+          <td>100 GiB encrypted gp3 per EC2</td>
+      </tr>
+  </tbody>
+</table>
+<p><strong>Why g6.xlarge?</strong><br>
+It is the smallest EC2 instance with a <strong>full</strong> NVIDIA card. It is also possible to spin up smaller instances, but they have just a fraction of an L4 card (such as 1/8 with 3 GiB of VRAM), and you need special drivers. I wanted &ldquo;my own&rdquo; card and to use a clean Ubuntu server without any AWS drivers to simulate an on-premises environment.</p>
+<blockquote>
+<p>Some files are folded for better readability, so don&rsquo;t miss them.</p></blockquote>
+<details>
+<summary>Click to see my complete `main.tf` file</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-terraform" data-lang="terraform"><span style="display:flex;"><span><span style="color:#66d9ef">variable</span> <span style="color:#e6db74">&#34;my_home_ip&#34;</span> {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">description</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;Home public IPv4 CIDR allowed to access the GPU lab.&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">type</span>        <span style="color:#f92672">=</span> <span style="color:#a6e22e">string</span>
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">provider</span> <span style="color:#e6db74">&#34;aws&#34;</span> {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">region</span>  <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;eu-central-1&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">profile</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;admin&#34;</span>
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">resource</span> <span style="color:#e6db74">&#34;aws_vpc&#34;</span> <span style="color:#e6db74">&#34;Sandbox&#34;</span> {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">cidr_block</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;10.10.0.0/16&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">tags</span> <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">Name</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;Sandbox-VPC&#34;</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">resource</span> <span style="color:#e6db74">&#34;aws_subnet&#34;</span> <span style="color:#e6db74">&#34;mgmt_subnet&#34;</span> {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">vpc_id</span>            <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_vpc</span>.<span style="color:#a6e22e">Sandbox</span>.<span style="color:#a6e22e">id</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">cidr_block</span>        <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;10.10.1.0/24&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">availability_zone</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;eu-central-1a&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">tags</span> <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">Name</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;mgmt_subnet-eu-central-1a&#34;</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">resource</span> <span style="color:#e6db74">&#34;aws_security_group&#34;</span> <span style="color:#e6db74">&#34;Sandbox-Security-Group&#34;</span> {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">name</span>        <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;Sandbox-Security-Group&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">description</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;Security group for Sandbox VM&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">vpc_id</span>      <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_vpc</span>.<span style="color:#a6e22e">Sandbox</span>.<span style="color:#a6e22e">id</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">tags</span> <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">Name</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;Sandbox-Security-Group&#34;</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">ingress</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">from_port</span>   <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">to_port</span>     <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">protocol</span>    <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;All&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">cidr_blocks</span> <span style="color:#f92672">=</span> [var.<span style="color:#a6e22e">my_home_ip</span>]
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">ingress</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">description</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;GPU lab inter-node communication&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">from_port</span>   <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">to_port</span>     <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">protocol</span>    <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;-1&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">self</span>        <span style="color:#f92672">=</span> <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">egress</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">from_port</span>   <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">to_port</span>     <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">protocol</span>    <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;All&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">cidr_blocks</span> <span style="color:#f92672">=</span> [<span style="color:#e6db74">&#34;0.0.0.0/0&#34;</span>]
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}<span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"># Create an Internet Gateway
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">resource</span> <span style="color:#e6db74">&#34;aws_internet_gateway&#34;</span> <span style="color:#e6db74">&#34;Sandbox-Internet-Gateway&#34;</span> {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">vpc_id</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_vpc</span>.<span style="color:#a6e22e">Sandbox</span>.<span style="color:#a6e22e">id</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">tags</span> <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">Name</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;Sandbox-Internet-Gateway&#34;</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}<span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"># Create a Route Table for the VPC
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">resource</span> <span style="color:#e6db74">&#34;aws_route_table&#34;</span> <span style="color:#e6db74">&#34;Sandbox-Route-Table&#34;</span> {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">vpc_id</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_vpc</span>.<span style="color:#a6e22e">Sandbox</span>.<span style="color:#a6e22e">id</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">tags</span> <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">Name</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;Sandbox-Route-Table&#34;</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}<span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"># Add a Route to the Internet Gateway in the Route Table
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">resource</span> <span style="color:#e6db74">&#34;aws_route&#34;</span> <span style="color:#e6db74">&#34;Sandbox-Route&#34;</span> {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">route_table_id</span>         <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_route_table</span>.<span style="color:#a6e22e">Sandbox</span><span style="color:#f92672">-</span><span style="color:#a6e22e">Route</span><span style="color:#f92672">-</span><span style="color:#a6e22e">Table</span>.<span style="color:#a6e22e">id</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">destination_cidr_block</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;0.0.0.0/0&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">gateway_id</span>             <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_internet_gateway</span>.<span style="color:#a6e22e">Sandbox</span><span style="color:#f92672">-</span><span style="color:#a6e22e">Internet</span><span style="color:#f92672">-</span><span style="color:#a6e22e">Gateway</span>.<span style="color:#a6e22e">id</span>
+</span></span><span style="display:flex;"><span>}<span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"># Associate the Management Route Table with the Subnet
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">resource</span> <span style="color:#e6db74">&#34;aws_route_table_association&#34;</span> <span style="color:#e6db74">&#34;Sandbox-Route-Table-Association&#34;</span> {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">subnet_id</span>      <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_subnet</span>.<span style="color:#a6e22e">mgmt_subnet</span>.<span style="color:#a6e22e">id</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">route_table_id</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_route_table</span>.<span style="color:#a6e22e">Sandbox</span><span style="color:#f92672">-</span><span style="color:#a6e22e">Route</span><span style="color:#f92672">-</span><span style="color:#a6e22e">Table</span>.<span style="color:#a6e22e">id</span>
+</span></span><span style="display:flex;"><span>}<span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"># ami-097e7218dec2c9c44
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"># Ubuntu Server 24.04 LTS (HVM),EBS General Purpose (SSD) Volume Type
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">resource</span> <span style="color:#e6db74">&#34;aws_instance&#34;</span> <span style="color:#e6db74">&#34;gpu-01&#34;</span> {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">ami</span>                         <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;ami-097e7218dec2c9c44&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">instance_type</span>               <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;g6.xlarge&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">subnet_id</span>                   <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_subnet</span>.<span style="color:#a6e22e">mgmt_subnet</span>.<span style="color:#a6e22e">id</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">vpc_security_group_ids</span>      <span style="color:#f92672">=</span> [<span style="color:#a6e22e">aws_security_group</span>.<span style="color:#a6e22e">Sandbox</span><span style="color:#f92672">-</span><span style="color:#a6e22e">Security</span><span style="color:#f92672">-</span><span style="color:#a6e22e">Group</span>.<span style="color:#a6e22e">id</span>]
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">availability_zone</span>           <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;eu-central-1a&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">associate_public_ip_address</span> <span style="color:#f92672">=</span> <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">key_name</span>  <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;key-pair-2025&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">user_data</span> <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;&lt;-EOF</span><span style="color:#e6db74">
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    #cloud-config
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    hostname: gpu-node-01
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    preserve_hostname: false
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    manage_etc_hosts: true
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  </span><span style="color:#f92672">EOF</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">tags</span> <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">Name</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;gpu-node-01&#34;</span>
+</span></span><span style="display:flex;"><span>  }<span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  # gp3 is general purpose SSD
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>  <span style="color:#a6e22e">root_block_device</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">volume_size</span>           <span style="color:#f92672">=</span> <span style="color:#ae81ff">100</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">volume_type</span>           <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;gp3&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">encrypted</span>             <span style="color:#f92672">=</span> <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">delete_on_termination</span> <span style="color:#f92672">=</span> <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">metadata_options</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">http_tokens</span>                 <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;required&#34;</span><span style="color:#75715e"> # Enforce IMDSv2
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">http_put_response_hop_limit</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span><span style="color:#75715e">          # Limit metadata access to the instance itself
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">http_endpoint</span>               <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;enabled&#34;</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">resource</span> <span style="color:#e6db74">&#34;aws_instance&#34;</span> <span style="color:#e6db74">&#34;gpu-02&#34;</span> {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">ami</span>                         <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;ami-097e7218dec2c9c44&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">instance_type</span>               <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;g6.xlarge&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">subnet_id</span>                   <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_subnet</span>.<span style="color:#a6e22e">mgmt_subnet</span>.<span style="color:#a6e22e">id</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">vpc_security_group_ids</span>      <span style="color:#f92672">=</span> [<span style="color:#a6e22e">aws_security_group</span>.<span style="color:#a6e22e">Sandbox</span><span style="color:#f92672">-</span><span style="color:#a6e22e">Security</span><span style="color:#f92672">-</span><span style="color:#a6e22e">Group</span>.<span style="color:#a6e22e">id</span>]
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">availability_zone</span>           <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;eu-central-1a&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">associate_public_ip_address</span> <span style="color:#f92672">=</span> <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">key_name</span>  <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;key-pair-2025&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">user_data</span> <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;&lt;-EOF</span><span style="color:#e6db74">
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    #cloud-config
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    hostname: gpu-node-02
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    preserve_hostname: false
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    manage_etc_hosts: true
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  </span><span style="color:#f92672">EOF</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">tags</span> <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">Name</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;gpu-node-02&#34;</span>
+</span></span><span style="display:flex;"><span>  }<span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  # gp3 is general purpose SSD
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>  <span style="color:#a6e22e">root_block_device</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">volume_size</span>           <span style="color:#f92672">=</span> <span style="color:#ae81ff">100</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">volume_type</span>           <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;gp3&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">encrypted</span>             <span style="color:#f92672">=</span> <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">delete_on_termination</span> <span style="color:#f92672">=</span> <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">metadata_options</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">http_tokens</span>                 <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;required&#34;</span><span style="color:#75715e"> # Enforce IMDSv2
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">http_put_response_hop_limit</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span><span style="color:#75715e">          # Limit metadata access to the instance itself
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">http_endpoint</span>               <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;enabled&#34;</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">output</span> <span style="color:#e6db74">&#34;gpu_nodes&#34;</span> {
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">value</span> <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">node01</span> <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">id</span>         <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_instance</span>.<span style="color:#a6e22e">gpu</span><span style="color:#ae81ff">-01</span>.<span style="color:#a6e22e">id</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">private_ip</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_instance</span>.<span style="color:#a6e22e">gpu</span><span style="color:#ae81ff">-01</span>.<span style="color:#a6e22e">private_ip</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">public_ip</span>  <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_instance</span>.<span style="color:#a6e22e">gpu</span><span style="color:#ae81ff">-01</span>.<span style="color:#a6e22e">public_ip</span>
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">node02</span> <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">id</span>         <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_instance</span>.<span style="color:#a6e22e">gpu</span><span style="color:#ae81ff">-02</span>.<span style="color:#a6e22e">id</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">private_ip</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_instance</span>.<span style="color:#a6e22e">gpu</span><span style="color:#ae81ff">-02</span>.<span style="color:#a6e22e">private_ip</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">public_ip</span>  <span style="color:#f92672">=</span> <span style="color:#a6e22e">aws_instance</span>.<span style="color:#a6e22e">gpu</span><span style="color:#ae81ff">-02</span>.<span style="color:#a6e22e">public_ip</span>
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div></details>.   
+<p>You will also need a <code>terraform.tfvars</code> file containing the public IP address from which you will configure the new EC2 instances.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-terraform" data-lang="terraform"><span style="display:flex;"><span><span style="color:#a6e22e">my_home_ip</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;x.x.x.x/32&#34;</span>
+</span></span></code></pre></div><p>One important step before spinning up a new EC2 instance with an NVIDIA L4 card:<br>
+<strong>You need to request this resource from AWS</strong> in the AWS console:  <br>
+<em>Service Quotas console &gt; Select the AWS Region &gt; AWS services → Amazon Elastic Compute Cloud (Amazon EC2) &gt; Running On-Demand G and VT instances &gt; Enter your desired total vCPU limit (8 in my case)</em>.</p>
+<p>They open a case and allow you to request G-series EC2 instances with GPUs once it is approved.<br>
+It took around 4 hours in my case.</p>
+<p>Now it&rsquo;s finally time to spin up a shiny new EC2 instance:</p>
+<blockquote>
+<p>Don&rsquo;t forget to authenticate with <code>aws login</code> first.</p></blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>terraform init
+</span></span><span style="display:flex;"><span>terraform plan
+</span></span><span style="display:flex;"><span>terraform apply
+</span></span></code></pre></div><h2 id="aws-cli">AWS CLI<a hidden class="anchor" aria-hidden="true" href="#aws-cli">#</a></h2>
+<p>Here are a few useful commands to make life with AWS easier:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#75715e"># review the instance id and public ip address:</span>
+</span></span><span style="display:flex;"><span>aws ec2 describe-instances --query <span style="color:#e6db74">&#34;Reservations[].Instances[].[InstanceId, State.Name]&#34;</span>
+</span></span><span style="display:flex;"><span>aws ec2 describe-instances  --query <span style="color:#e6db74">&#39;Reservations[].Instances[].PublicIpAddress&#39;</span> --output text 
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># start/stop instance:</span>
+</span></span><span style="display:flex;"><span>aws ec2 stop-instances --instance-ids &lt;instance_id&gt;
+</span></span><span style="display:flex;"><span>aws ec2 start-instances --instance-ids &lt;instance_id&gt;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># connect to device via ssh:</span>
+</span></span><span style="display:flex;"><span>ssh -i &lt;path_to_key_pem&gt; ubuntu@&lt;public_ip_address&gt;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Another useful command:</span>
+</span></span><span style="display:flex;"><span>terraform output gpu_nodes
+</span></span></code></pre></div><p>Now you should have terminal access to the new EC2 instance (or both, if you created both).</p>
+<h2 id="is-the-nvidia-gpu-really-there">Is the NVIDIA GPU really there?<a hidden class="anchor" aria-hidden="true" href="#is-the-nvidia-gpu-really-there">#</a></h2>
+<p>Try this:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>ubuntu@gpu-node-01:~$ lspci | grep NVIDIA
+</span></span><span style="display:flex;"><span>31:00.0 3D controller: NVIDIA Corporation AD104GL <span style="color:#f92672">[</span>L4<span style="color:#f92672">]</span> <span style="color:#f92672">(</span>rev a1<span style="color:#f92672">)</span>
+</span></span></code></pre></div><p>Yes, mine is:)</p>
+<p><img alt="alt text" loading="lazy" src="/img/GPU_1.png">
+<img alt="alt text" loading="lazy" src="/img/GPU_2.png"></p>
+<h2 id="drivers">Drivers<a hidden class="anchor" aria-hidden="true" href="#drivers">#</a></h2>
+<p>Let&rsquo;s continue with the driver installation&hellip;<br>
+I found mine here: <a href="https://www.nvidia.com/en-eu/drivers/">https://www.nvidia.com/en-eu/drivers/</a></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>sudo apt update
+</span></span><span style="display:flex;"><span>sudo apt install -y linux-headers-<span style="color:#66d9ef">$(</span>uname -r<span style="color:#66d9ef">)</span> build-essential dkms <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  wget ca-certificates curl gnupg2
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>wget <span style="color:#e6db74">&#39;https://us.download.nvidia.com/tesla/620.70.10/nvidia-driver-local-repo-ubuntu2404-620.70.10_1.0-1_amd64.deb&#39;</span>
+</span></span><span style="display:flex;"><span>sudo dpkg -i nvidia-driver-local-repo-ubuntu2404-620.70.10_1.0-1_amd64.deb
+</span></span><span style="display:flex;"><span>sudo cp /var/nvidia-driver-local-repo-ubuntu2404-620.70.10/nvidia-driver-*-keyring.gpg /usr/share/keyrings/
+</span></span><span style="display:flex;"><span>sudo apt update
+</span></span><span style="display:flex;"><span>sudo apt install -y nvidia-open nvtop
+</span></span><span style="display:flex;"><span>sudo reboot
+</span></span></code></pre></div><p>And now check with <code>nvidia-smi</code>.<br>
+Here is mine:    <br>
+<img alt="alt text" loading="lazy" src="/img/GPU_3.png"></p>
+<h2 id="lets-put-the-gpu-to-work">Let&rsquo;s put the GPU to work!<a hidden class="anchor" aria-hidden="true" href="#lets-put-the-gpu-to-work">#</a></h2>
+<p>You can skip this step. It isn&rsquo;t necessary for the final goal, but I wanted to see whether I could put the GPU to work with some Python calculations.</p>
+<p>I installed Python, venv, NumPy, and PyTorch for testing:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>sudo apt install -y python3-venv
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>mkdir ~/gpu-lab-venv
+</span></span><span style="display:flex;"><span>cd ~/gpu-lab-venv
+</span></span><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>source .venv/bin/activate
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>pip install torch
+</span></span><span style="display:flex;"><span>pip install numpy
+</span></span></code></pre></div><p>Then I created this simple Python script, <code>gpu_test.py</code>, to measure matrix multiplication time on the GPU and CPU:</p>
+<details>
+<summary>Click to see my complete `gpu_test.py` file</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> torch
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> time
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>opakovania <span style="color:#f92672">=</span> <span style="color:#ae81ff">10</span>
+</span></span><span style="display:flex;"><span>a <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>rand(<span style="color:#ae81ff">4000</span>, <span style="color:#ae81ff">4000</span>, device<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;cuda&#34;</span>)
+</span></span><span style="display:flex;"><span>b <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>rand(<span style="color:#ae81ff">4000</span>, <span style="color:#ae81ff">4000</span>, device<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;cuda&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>torch<span style="color:#f92672">.</span>cuda<span style="color:#f92672">.</span>synchronize()
+</span></span><span style="display:flex;"><span>start <span style="color:#f92672">=</span> time<span style="color:#f92672">.</span>perf_counter()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> counter <span style="color:#f92672">in</span> range(opakovania):
+</span></span><span style="display:flex;"><span>    c <span style="color:#f92672">=</span> a <span style="color:#f92672">@</span> b
+</span></span><span style="display:flex;"><span>torch<span style="color:#f92672">.</span>cuda<span style="color:#f92672">.</span>synchronize()
+</span></span><span style="display:flex;"><span>trvanie <span style="color:#f92672">=</span> time<span style="color:#f92672">.</span>perf_counter() <span style="color:#f92672">-</span> start
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">&#39;gpu time...&#39;</span>, trvanie)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>a <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>rand(<span style="color:#ae81ff">4000</span>, <span style="color:#ae81ff">4000</span>, device<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;cpu&#34;</span>)
+</span></span><span style="display:flex;"><span>b <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>rand(<span style="color:#ae81ff">4000</span>, <span style="color:#ae81ff">4000</span>, device<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;cpu&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>start <span style="color:#f92672">=</span> time<span style="color:#f92672">.</span>perf_counter()
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> counter <span style="color:#f92672">in</span> range(opakovania):
+</span></span><span style="display:flex;"><span>    c <span style="color:#f92672">=</span> a <span style="color:#f92672">@</span> b
+</span></span><span style="display:flex;"><span>trvanie <span style="color:#f92672">=</span> time<span style="color:#f92672">.</span>perf_counter() <span style="color:#f92672">-</span> start
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">&#39;cpu time...&#39;</span>, trvanie)
+</span></span></code></pre></div></details>
+<p>Run it with:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>python3 gpu_test.py 
+</span></span></code></pre></div><p>My results were:</p>
+<pre tabindex="0"><code>gpu time... 0.15601975600020523
+cpu time... 6.204502119000608
+</code></pre><p>So the GPU really works :)</p>
+<h2 id="accessing-the-gpu-from-docker">Accessing the GPU from Docker<a hidden class="anchor" aria-hidden="true" href="#accessing-the-gpu-from-docker">#</a></h2>
+<p>For this, I need the NVIDIA Container Toolkit.<br>
+It simply lets Docker containers access your NVIDIA GPU.</p>
+<p>I followed: <a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html">https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html</a></p>
+<p>First, Docker itself:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>sudo install -m <span style="color:#ae81ff">0755</span> -d /etc/apt/keyrings
+</span></span><span style="display:flex;"><span>sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  -o /etc/apt/keyrings/docker.asc
+</span></span><span style="display:flex;"><span>sudo chmod a+r /etc/apt/keyrings/docker.asc
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>sudo tee /etc/apt/sources.list.d/docker.sources &gt; /dev/null <span style="color:#e6db74">&lt;&lt;EOF
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">Types: deb
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">URIs: https://download.docker.com/linux/ubuntu
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">Suites: noble
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">Components: stable
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">Architectures: $(dpkg --print-architecture)
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">Signed-By: /etc/apt/keyrings/docker.asc
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">EOF</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>sudo apt update
+</span></span><span style="display:flex;"><span>sudo apt install -y docker-ce docker-ce-cli containerd.io <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  docker-buildx-plugin docker-compose-plugin
+</span></span><span style="display:flex;"><span>sudo systemctl enable --now docker
+</span></span><span style="display:flex;"><span>sudo docker run --rm hello-world
+</span></span></code></pre></div><p>Then the NVIDIA Container Toolkit:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey |
+</span></span><span style="display:flex;"><span>  sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>curl -fsSL https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list |
+</span></span><span style="display:flex;"><span>  sed <span style="color:#e6db74">&#39;s#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g&#39;</span> |
+</span></span><span style="display:flex;"><span>  sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>sudo apt update
+</span></span><span style="display:flex;"><span>export NVIDIA_CONTAINER_TOOLKIT_VERSION<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;1.20.2-1&#39;</span>
+</span></span><span style="display:flex;"><span>sudo apt install -y <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  nvidia-container-toolkit<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span>$NVIDIA_CONTAINER_TOOLKIT_VERSION<span style="color:#e6db74">&#34;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  nvidia-container-toolkit-base<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span>$NVIDIA_CONTAINER_TOOLKIT_VERSION<span style="color:#e6db74">&#34;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  libnvidia-container-tools<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span>$NVIDIA_CONTAINER_TOOLKIT_VERSION<span style="color:#e6db74">&#34;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  libnvidia-container1<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span>$NVIDIA_CONTAINER_TOOLKIT_VERSION<span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>sudo nvidia-ctk runtime configure --runtime<span style="color:#f92672">=</span>docker
+</span></span><span style="display:flex;"><span>sudo systemctl restart docker
+</span></span></code></pre></div><p>Check whether you can access the GPU from Docker by running <code>nvidia-smi</code>:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>sudo docker run --rm --runtime<span style="color:#f92672">=</span>nvidia --gpus all ubuntu:24.04 nvidia-smi
+</span></span></code></pre></div><p>You should see the familiar <code>nvidia-smi</code> output, this time from inside a container.</p>
+<h2 id="and-its-time-to-set-up-the-inference-engine">And it&rsquo;s time to set up the inference engine<a hidden class="anchor" aria-hidden="true" href="#and-its-time-to-set-up-the-inference-engine">#</a></h2>
+<blockquote>
+<p>If you started with one EC2 instance like I did, now is the time to spin up the second one. Repeat the setup steps above on the second node.</p></blockquote>
+<blockquote>
+<p>I intentionally skipped my test with Ollama and smaller models. It is simple and I wrote about it <a href="https://sbezo.github.io/posts/getting_started_with_local_llm/">here</a>.</p></blockquote>
+<p>Continue by pulling the vLLM image on both nodes.</p>
+<p><strong>Why vLLM?</strong><br>
+It has <em>multi-node support</em>, while Ollama, for example, does not.</p>
+<p>First, pull the vLLM image and check its digest:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>sudo docker pull vllm/vllm-openai:v0.35.0
+</span></span><span style="display:flex;"><span>sudo docker image inspect vllm/vllm-openai:v0.35.0 <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --format <span style="color:#e6db74">&#39;{{range .RepoDigests}}{{println .}}{{end}}&#39;</span>
+</span></span></code></pre></div><p>This produces the following output:<br>
+<code>vllm/vllm-openai@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56</code></p>
+<p>Save it for future use on both nodes.</p>
+<pre tabindex="0"><code>cat &gt; ~/gpu-lab.env &lt;&lt;&#39;EOF&#39;
+export VLLM_IMAGE=&#39;vllm/vllm-openai@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56&#39;
+EOF
+source ~/gpu-lab.env
+</code></pre><p>Then pull exactly the same image on node-02:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>sudo docker pull <span style="color:#e6db74">&#34;</span>$VLLM_IMAGE<span style="color:#e6db74">&#34;</span>
+</span></span></code></pre></div><p>Both servers will communicate over IP within the internal network to run the LLM across the two nodes. So some network preparation will follow&hellip;</p>
+<blockquote>
+<p>TCP/IP is not the most efficient way for GPUs on different servers to communicate. Technologies such as InfiniBand and RoCE support high-performance networking. AWS offers EFA, but it is available on larger, more expensive instances.</p></blockquote>
+<p>Check the IP addresses with Terraform (from your laptop) and set up the internal network:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>terraform output gpu_nodes
+</span></span></code></pre></div><p>In my case it was:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#f92672">{</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#e6db74">&#34;node01&#34;</span> <span style="color:#f92672">=</span> <span style="color:#f92672">{</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;id&#34;</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;i-0e64df1bdbc6395ea&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;private_ip&#34;</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;10.10.1.83&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;public_ip&#34;</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;18.196.243.164&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">}</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#e6db74">&#34;node02&#34;</span> <span style="color:#f92672">=</span> <span style="color:#f92672">{</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;id&#34;</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;i-0e74688ebfb33e0c8&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;private_ip&#34;</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;10.10.1.238&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;public_ip&#34;</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;3.71.39.175&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">}</span>
+</span></span></code></pre></div><p>Find the Ethernet interface name on each server:</p>
+<pre tabindex="0"><code>ip route
+</code></pre><p>It is <code>enp39s0</code> in my case.</p>
+<p>Now prepare files for private networking:</p>
+<blockquote>
+<p>Do not forget to replace the placeholders with your actual values.</p></blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#75715e"># node01</span>
+</span></span><span style="display:flex;"><span>cat &gt;&gt; ~/gpu-lab.env <span style="color:#e6db74">&lt;&lt;&#39;EOF&#39;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">export HEAD_IP=&#39;&lt;NODE01_PRIVATE_IP&gt;&#39;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">export WORKER_IP=&#39;&lt;NODE02_PRIVATE_IP&gt;&#39;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">export LOCAL_IP=&#34;$HEAD_IP&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">export NODE_RANK=0
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">export NET_IFACE=&#39;enp39s0&#39;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">EOF</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#75715e"># node02</span>
+</span></span><span style="display:flex;"><span>cat &gt;&gt; ~/gpu-lab.env <span style="color:#e6db74">&lt;&lt;&#39;EOF&#39;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">export HEAD_IP=&#39;&lt;NODE01_PRIVATE_IP&gt;&#39;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">export WORKER_IP=&#39;&lt;NODE02_PRIVATE_IP&gt;&#39;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">export LOCAL_IP=&#34;$WORKER_IP&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">export NODE_RANK=1
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">export NET_IFACE=&#39;enp39s0&#39;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">EOF</span>
+</span></span></code></pre></div><h2 id="download-a-large-model-to-both-servers">Download a large model to both servers<a hidden class="anchor" aria-hidden="true" href="#download-a-large-model-to-both-servers">#</a></h2>
+<p>There is no shared disk between the EC2 instances, so download the large LLM to both servers.<br>
+I chose <code>Qwen/Qwen2.5-14B-Instruct</code>, but the exact model is not important. The only reason is that it requires roughly 30 GB of VRAM in BF16 format, which is more than a single L4 card can hold.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#75715e"># Download model from Hugging Face</span>
+</span></span><span style="display:flex;"><span>mkdir -p <span style="color:#e6db74">&#34;</span>$HOME<span style="color:#e6db74">/models/Qwen2.5-14B-Instruct&#34;</span>
+</span></span><span style="display:flex;"><span>curl -LsSf https://hf.co/cli/install.sh | bash
+</span></span><span style="display:flex;"><span>~/.local/bin/hf download Qwen/Qwen2.5-14B-Instruct <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  --local-dir ~/models/Qwen2.5-14B-Instruct
+</span></span></code></pre></div><h2 id="run-the-distributed-vllm-inference-engine">Run the distributed vLLM inference engine<a hidden class="anchor" aria-hidden="true" href="#run-the-distributed-vllm-inference-engine">#</a></h2>
+<p>Prepare the startup script on both nodes.</p>
+<ul>
+<li>Node01 (<code>NODE_RANK=0</code>) will serve the API.</li>
+<li><code>0.0.0.0</code> also allows remote access, which is restricted to my home IP.</li>
+<li>Node02 will be headless.</li>
+<li>Details of the vLLM multiprocessing setup are <a href="https://docs.vllm.ai/en/stable/serving/parallelism_scaling/#running-vllm-with-multiprocessing">here</a>.</li>
+</ul>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>cat &gt; ~/start-vllm.sh <span style="color:#e6db74">&lt;&lt;&#39;EOF&#39;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">#!/usr/bin/env bash
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">set -euo pipefail
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">source &#34;$HOME/gpu-lab.env&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">if [ &#34;$NODE_RANK&#34; = &#34;0&#34; ]; then
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  EXTRA_ARGS=(--host 0.0.0.0 --port 8000)
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">else
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  EXTRA_ARGS=(--headless)
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">fi
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">sudo docker run --rm \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --name vllm-distributed \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --runtime=nvidia --gpus all \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --network host --ipc=host \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  -v &#34;$HOME/models:/models:ro&#34; \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  -e VLLM_HOST_IP=&#34;$LOCAL_IP&#34; \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  -e NCCL_SOCKET_IFNAME=&#34;$NET_IFACE&#34; \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  -e GLOO_SOCKET_IFNAME=&#34;$NET_IFACE&#34; \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  -e NCCL_DEBUG=INFO \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --entrypoint vllm &#34;$VLLM_IMAGE&#34; \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  serve /models/Qwen2.5-14B-Instruct \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --served-model-name qwen14b \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --dtype bfloat16 \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --distributed-executor-backend mp \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --tensor-parallel-size 1 \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --pipeline-parallel-size 2 \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --nnodes 2 \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --node-rank &#34;$NODE_RANK&#34; \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --master-addr &#34;$HEAD_IP&#34; \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --max-model-len 2048 \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --max-num-seqs 1 \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --gpu-memory-utilization 0.85 \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  --enforce-eager \
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  &#34;${EXTRA_ARGS[@]}&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">EOF</span>
+</span></span></code></pre></div><p>Run the script on <code>node01</code> first, then on <code>node02</code>.</p>
+<pre tabindex="0"><code>chmod +x ~/start-vllm.sh
+~/start-vllm.sh
+</code></pre><blockquote>
+<p>It will take 5-10 minutes to be fully ready.</p></blockquote>
+<h2 id="test-it-from-a-remote-terminal">Test it from a remote terminal<a hidden class="anchor" aria-hidden="true" href="#test-it-from-a-remote-terminal">#</a></h2>
+<p>From your laptop, using the allowed public IP address, try:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>curl --fail http://&lt;public_ip_of_node-01&gt;:8000/v1/models
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>curl --fail --silent --show-error <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  http://&lt;public_ip_of_node-01&gt;:8000/v1/chat/completions <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  -H <span style="color:#e6db74">&#39;Content-Type: application/json&#39;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  -d <span style="color:#e6db74">&#39;{
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;model&#34;: &#34;qwen14b&#34;,
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;messages&#34;: [{&#34;role&#34;: &#34;user&#34;, &#34;content&#34;: &#34;Explain GPU computing briefly.&#34;}],
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;max_tokens&#34;: 128,
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;temperature&#34;: 0
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">  }&#39;</span>
+</span></span></code></pre></div><h2 id="utilize-gpus">Utilize GPUs<a hidden class="anchor" aria-hidden="true" href="#utilize-gpus">#</a></h2>
+<p>Now try a longer request so you have time to observe GPU utilization.<br>
+Open a terminal on each EC2 instance and run:</p>
+<pre tabindex="0"><code>watch -n 1 nvidia-smi
+</code></pre><p>Then, from your laptop, run:</p>
+<pre tabindex="0"><code>curl --fail --silent --show-error \
+  http://&lt;public_ip_of_node-01&gt;:8000/v1/chat/completions \
+  -H &#39;Content-Type: application/json&#39; \
+  -d &#39;{
+    &#34;model&#34;: &#34;qwen14b&#34;,
+    &#34;messages&#34;: [{&#34;role&#34;: &#34;user&#34;, &#34;content&#34;: &#34;Write a detailed tutorial about Linux networking.&#34;}],
+    &#34;max_tokens&#34;: 512,
+    &#34;temperature&#34;: 0
+  }&#39;
+</code></pre><p>My output looks like this:<br>
+<img loading="lazy" src="/img/GPU_7.png"></p>
+<p>That&rsquo;s enough for my first experiment ;)</p>
+<h2 id="cleanup">Cleanup<a hidden class="anchor" aria-hidden="true" href="#cleanup">#</a></h2>
+<p><strong>Don&rsquo;t forget to run <code>terraform destroy</code> when you&rsquo;ve finished!</strong><br>
+It costs approximately $1 per hour per server in the AWS Frankfurt region.<br>
+If you plan to continue later, you can stop the EC2 instances with <code>aws ec2 stop-instances --instance-ids &lt;instance_id&gt;</code>. It costs approximately $10 per month for a 100 GB SSD, even when the EC2 instance is stopped. But you do not need to reprovision the server from scratch each time.</p>
+<h2 id="conclusion">Conclusion<a hidden class="anchor" aria-hidden="true" href="#conclusion">#</a></h2>
+<p>I enjoyed this lab as much as any shiny new thing :) I know it might be pretty boring for more experienced DC/AI engineers, but they probably stopped reading after the first section and left us to it. I hope I inspired somebody who made it all the way through ;)</p>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+    </ul>
+
+<ul class="share-buttons">
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Running one LLM across two GPUs on linkedin"
+            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fsbezo.github.io%2fposts%2fgpu_lab%2f&amp;title=Running%20one%20LLM%20across%20two%20GPUs&amp;summary=Running%20one%20LLM%20across%20two%20GPUs&amp;source=https%3a%2f%2fsbezo.github.io%2fposts%2fgpu_lab%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Running one LLM across two GPUs on reddit"
+            href="https://reddit.com/submit?url=https%3a%2f%2fsbezo.github.io%2fposts%2fgpu_lab%2f&title=Running%20one%20LLM%20across%20two%20GPUs">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-3.446,265.638c0,-22.964 -18.616,-41.58 -41.58,-41.58c-11.211,0 -21.361,4.457 -28.841,11.666c-28.424,-20.508 -67.586,-33.757 -111.204,-35.278l18.941,-89.121l61.884,13.157c0.756,15.734 13.642,28.29 29.56,28.29c16.407,0 29.706,-13.299 29.706,-29.701c0,-16.403 -13.299,-29.702 -29.706,-29.702c-11.666,0 -21.657,6.792 -26.515,16.578l-69.105,-14.69c-1.922,-0.418 -3.939,-0.042 -5.585,1.036c-1.658,1.073 -2.811,2.761 -3.224,4.686l-21.152,99.438c-44.258,1.228 -84.046,14.494 -112.837,35.232c-7.468,-7.164 -17.589,-11.591 -28.757,-11.591c-22.965,0 -41.585,18.616 -41.585,41.58c0,16.896 10.095,31.41 24.568,37.918c-0.639,4.135 -0.99,8.328 -0.99,12.576c0,63.977 74.469,115.836 166.33,115.836c91.861,0 166.334,-51.859 166.334,-115.836c0,-4.218 -0.347,-8.387 -0.977,-12.493c14.564,-6.47 24.735,-21.034 24.735,-38.001Zm-119.474,108.193c-20.27,20.241 -59.115,21.816 -70.534,21.816c-11.428,0 -50.277,-1.575 -70.522,-21.82c-3.007,-3.008 -3.007,-7.882 0,-10.889c3.003,-2.999 7.882,-3.003 10.885,0c12.777,12.781 40.11,17.317 59.637,17.317c19.522,0 46.86,-4.536 59.657,-17.321c3.016,-2.999 7.886,-2.995 10.885,0.008c3.008,3.011 3.003,7.882 -0.008,10.889Zm-5.23,-48.781c-16.373,0 -29.701,-13.324 -29.701,-29.698c0,-16.381 13.328,-29.714 29.701,-29.714c16.378,0 29.706,13.333 29.706,29.714c0,16.374 -13.328,29.698 -29.706,29.698Zm-160.386,-29.702c0,-16.381 13.328,-29.71 29.714,-29.71c16.369,0 29.689,13.329 29.689,29.71c0,16.373 -13.32,29.693 -29.689,29.693c-16.386,0 -29.714,-13.32 -29.714,-29.693Z" />
+            </svg>
+        </a>
+    </li>
+</ul>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://sbezo.github.io/">sbezo.github.io</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
+        <path d="M12 6H0l6-6z" />
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu')
+    if (menu) {
+        menu.scrollLeft = localStorage.getItem("menu-scroll-position");
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var mybutton = document.getElementById("top-link");
+    window.onscroll = function () {
+        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
+            mybutton.style.visibility = "visible";
+            mybutton.style.opacity = "1";
+        } else {
+            mybutton.style.visibility = "hidden";
+            mybutton.style.opacity = "0";
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        if (document.body.className.includes("dark")) {
+            document.body.classList.remove('dark');
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            document.body.classList.add('dark');
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = 'copy';
+
+        function copyingDone() {
+            copybutton.innerHTML = 'copied!';
+            setTimeout(() => {
+                copybutton.innerHTML = 'copy';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>
