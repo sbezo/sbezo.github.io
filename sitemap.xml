@@ -2,13 +2,16 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://sbezo.github.io/posts/</loc>
-    <lastmod>2026-12-11T13:44:24+00:00</lastmod>
+    <loc>https://sbezo.github.io/posts/codex_cli/</loc>
+    <lastmod>2026-12-16T13:48:15+00:00</lastmod>
   </url><url>
-    <loc>https://sbezo.github.io/posts/gpu_lab/</loc>
-    <lastmod>2026-12-11T13:44:24+00:00</lastmod>
+    <loc>https://sbezo.github.io/posts/</loc>
+    <lastmod>2026-12-16T13:48:15+00:00</lastmod>
   </url><url>
     <loc>https://sbezo.github.io/</loc>
+    <lastmod>2026-12-16T13:48:15+00:00</lastmod>
+  </url><url>
+    <loc>https://sbezo.github.io/posts/gpu_lab/</loc>
     <lastmod>2026-12-11T13:44:24+00:00</lastmod>
   </url><url>
     <loc>https://sbezo.github.io/posts/n8n_workflow/</loc>

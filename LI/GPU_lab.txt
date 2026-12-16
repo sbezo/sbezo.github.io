@@ -1,5 +1,5 @@
-From zero to a large model stretched across multiple GPUs.
-At the beginning was just an idea to touch nvidia GPU;).
+From zero to a large model stretched across multiple GPUs...
+At the beginning there was just an idea to touch nvidia GPU to be in;).
 I wanted to install drivers on clean OS and be sure that it really 'do something' in GPU... pure curiosity
 
 As I curently do not have access to any physical HW with nvidia GPU, I decided to use AWS EC2 instance with GPU for now.
