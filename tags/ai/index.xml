@@ -6,8 +6,29 @@
     <description>Recent content in Ai on sbezo.github.io</description>
     <generator>Hugo -- 0.149.0-DEV</generator>
     <language>en-us</language>
-    <lastBuildDate>Sun, 04 Oct 2026 13:34:43 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 13:48:15 +0000</lastBuildDate>
     <atom:link href="https://sbezo.github.io/tags/ai/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Codex CLI in a Docker</title>
+      <link>https://sbezo.github.io/posts/codex_cli/</link>
+      <pubDate>Wed, 16 Dec 2026 13:48:15 +0000</pubDate>
+      <guid>https://sbezo.github.io/posts/codex_cli/</guid>
+      <description>How to run Codex CLI outside your laptop with OAuth 2.0 authentication</description>
+    </item>
+    <item>
+      <title>Running one LLM across two GPUs</title>
+      <link>https://sbezo.github.io/posts/gpu_lab/</link>
+      <pubDate>Fri, 11 Dec 2026 13:44:24 +0000</pubDate>
+      <guid>https://sbezo.github.io/posts/gpu_lab/</guid>
+      <description>From NVIDIA drivers to distributed LLM inference, step by step</description>
+    </item>
+    <item>
+      <title>From a local AI agent to an n8n workflow</title>
+      <link>https://sbezo.github.io/posts/n8n_workflow/</link>
+      <pubDate>Sun, 06 Dec 2026 19:43:42 +0000</pubDate>
+      <guid>https://sbezo.github.io/posts/n8n_workflow/</guid>
+      <description>Learning by building a secure AI workflow with n8n, Lakera Guard and LiteLLM</description>
+    </item>
     <item>
       <title>Playing with embeddings</title>
       <link>https://sbezo.github.io/posts/rag_retrieval/</link>

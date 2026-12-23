@@ -16,6 +16,13 @@
       <description>Codex diagnoses MPLS lab via filtered MCP commands</description>
     </item>
     <item>
+      <title>Simple MCP Server</title>
+      <link>https://sbezo.github.io/posts/simple_mcp_server/</link>
+      <pubDate>Thu, 25 Jun 2026 08:33:16 +0000</pubDate>
+      <guid>https://sbezo.github.io/posts/simple_mcp_server/</guid>
+      <description>How to build Cisco CLI based MCP server from scratch with local model</description>
+    </item>
+    <item>
       <title>Temporary DHCP server</title>
       <link>https://sbezo.github.io/posts/temp_dhcp/</link>
       <pubDate>Thu, 23 Apr 2026 13:32:26 +0000</pubDate>

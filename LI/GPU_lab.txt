@@ -1,23 +1,24 @@
-From zero to a large model stretched across multiple GPUs...
-At the beginning there was just an idea to touch nvidia GPU to be in;).
-I wanted to install drivers on clean OS and be sure that it really 'do something' in GPU... pure curiosity
+From zero to a large LLM stretched across multiple GPUs...
+At the beginning, there was just an idea to touch NVIDIA GPU to be 'in' ;).
+I wanted to install drivers on a clean OS and be sure that it really 'does something' on the GPU... pure curiosity.
 
-As I curently do not have access to any physical HW with nvidia GPU, I decided to use AWS EC2 instance with GPU for now.
-I spined up:
-- g6.xlarge with 4 vCPU, 16G RAM, 100G SSD
-- with Nvidia L4 GPU, 24Gb VRAM
-- with fresh new Ubuntu 22.04 LTS
+As I currently do not have access to any physical HW with an NVIDIA GPU, I decided to use an AWS EC2 instance with a GPU for now.
+I spun up:
+- a g6.xlarge with 4 vCPUs, 16G RAM, and a 100G SSD
+- with an NVIDIA L4 GPU and 24Gb VRAM
+- with a fresh installation of Ubuntu 24.04 LTS
 
-Btw, It will never stop fascinating me, how quickly I can get some read-to-use resource by writing few lines in main.tf and running 'terraform apply'...
+Btw, it will never stop fascinating me how quickly I can get a ready-to-use resource by writing a few lines in main.tf and running 'terraform apply'...
 
 And then my exploration path followed:
-- Install nvidia drivers and CUDA
-- Play with python and PyTorch to compute some matrix multiplications on GPU
-- Try to reach GPU from docker container
-- Install another inference engine in docker - vLLM
-- add second indentical EC2 instance
-- stretch bigger model across two GPUs (LLM Model big enough to NOT fit into single GPU memory)
+- Install NVIDIA drivers and CUDA
+- Play with Python and PyTorch to compute some matrix multiplications on the GPU
+- Try to reach the GPU from a Docker container
+- Install another inference engine in Docker - vLLM
+- Add a second identical EC2 instance
+- Stretch a bigger model across two GPUs (an LLM big enough to NOT fit into a single GPU's memory)
 
-Probably nothing extraordinary, but at least I feel somehow better now;)
+It was an interesting experience and now I feel somehow better;)
+I documented the steps here, in case you’d like to try something similar:
+https://sbezo.github.io/posts/gpu_lab/
 
-Who cares, can follow my experiments here:...

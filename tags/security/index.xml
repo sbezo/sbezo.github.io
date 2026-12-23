@@ -6,8 +6,15 @@
     <description>Recent content in Security on sbezo.github.io</description>
     <generator>Hugo -- 0.149.0-DEV</generator>
     <language>en-us</language>
-    <lastBuildDate>Fri, 19 Sep 2025 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 19:43:42 +0000</lastBuildDate>
     <atom:link href="https://sbezo.github.io/tags/security/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>From a local AI agent to an n8n workflow</title>
+      <link>https://sbezo.github.io/posts/n8n_workflow/</link>
+      <pubDate>Sun, 06 Dec 2026 19:43:42 +0000</pubDate>
+      <guid>https://sbezo.github.io/posts/n8n_workflow/</guid>
+      <description>Learning by building a secure AI workflow with n8n, Lakera Guard and LiteLLM</description>
+    </item>
     <item>
       <title>Full-blown IPSec on Linux with LibreSwan, VTI, RSA, and BGP</title>
       <link>https://sbezo.github.io/posts/ipsec_on_linux/</link>
