@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>Training my first neural network | sbezo.github.io</title>
+<meta name="keywords" content="">
+<meta name="description" content="From sound waves to real-time speaker recognition with Python and PyTorch">
+<meta name="author" content="">
+<link rel="canonical" href="https://sbezo.github.io/posts/model_training/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.cff7d2e18c979c9006c9d92b1999cd6773818abf35ceb744c6f80a067d0d84ba.css" integrity="sha256-z/fS4YyXnJAGydkrGZnNZ3OBir81zrdExvgKBn0NhLo=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://sbezo.github.io/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://sbezo.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://sbezo.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://sbezo.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://sbezo.github.io/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://sbezo.github.io/posts/model_training/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .list:not(.dark)::-webkit-scrollbar-track {
+                background: 0 0;
+            }
+
+            .list:not(.dark)::-webkit-scrollbar-thumb {
+                border-color: var(--theme);
+            }
+        }
+
+    </style>
+</noscript>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.css" integrity="sha384-MlJdn/WNKDGXveldHDdyRP1R4CTHr3FeuDNfhsLPYrq2t0UBkUdK2jyTnXPEK1NQ" crossorigin="anonymous">
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.js" integrity="sha384-VQ8d8WVFw0yHhCk5E8I86oOhv48xLpnDZx5T9GogA/Y84DcCKWXDmSDfn13bzFZY" crossorigin="anonymous"></script>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/contrib/auto-render.min.js" integrity="sha384-+XBljXPPiv+OzfbB3cVmLHf4hdUFHlWNZN5spNQ7rmHTXpd7WvJum6fIACpNNfIR" crossorigin="anonymous"
+    onload="renderMathInElement(document.body);"></script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    renderMathInElement(document.body, {
+        delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+        ]
+    });
+});
+</script>
+
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-X37ESW6JQL"></script>
+      <script>
+        var doNotTrack = false;
+        if ( false ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-X37ESW6JQL');
+        }
+      </script><meta property="og:url" content="https://sbezo.github.io/posts/model_training/">
+  <meta property="og:site_name" content="sbezo.github.io">
+  <meta property="og:title" content="Training my first neural network">
+  <meta property="og:description" content="From sound waves to real-time speaker recognition with Python and PyTorch">
+  <meta property="og:locale" content="en-us">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-12-25T10:29:06+00:00">
+    <meta property="article:modified_time" content="2026-12-25T10:29:06+00:00">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Training my first neural network">
+<meta name="twitter:description" content="From sound waves to real-time speaker recognition with Python and PyTorch">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "https://sbezo.github.io/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Training my first neural network",
+      "item": "https://sbezo.github.io/posts/model_training/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Training my first neural network",
+  "name": "Training my first neural network",
+  "description": "From sound waves to real-time speaker recognition with Python and PyTorch",
+  "keywords": [
+    
+  ],
+  "articleBody": "Whenever somebody talked about AI model training, I honestly suspected that it didn’t involve actually setting the weights and biases of neurons but instead involved something like context enrichment through RAG, search or some type of memory.\nI thought it was a special, magical process for the chosen ones and initiated scientists. ;)\nBut after a short talk with my chat, I decided to explore this area more closely.\nChallenge I’ve always loved everything about sound and music, and as a former DJ and telecommunications engineer, I already know some theory. ;)\nSo I set myself a simple challenge:\nCan I train a small neural network to recognize my voice?\nMy goal is not to build a production-ready system.\nI just wanted to see how sound waves are converted into meaningful training data, what exactly a neural network is, what training is, how the math behind forward and backward propagation works and how a trained model evaluates new data. I also wanted to answer a lot of my “what if?” questions.\nData preparation Training a model requires data – a lot of data.\nAnd preparing data is probably not the most entertaining part of training a model.\nBut recording sound turned out to be a surprisingly fun family activity.\nFirst, I prepared a small Python script to make it easy to record and save audio.\nRecording My sound setup was very simple – just the integrated mic on my Mac. ;)\nI recorded my daughter as speaker A and myself as speaker B. I needed 3 recordings from each speaker:\ntraining validation test So I prepared 3 different texts, allowing 3 minutes for training and 1 minute each for validation and testing.\nMono, 16,000 samples per second.\nYou can also follow along with my code. This time, it’s not a plug-and-play repo, but the scripts I used are still fully functional.\nClick to see the Python recording script import sys from pathlib import Path import numpy as np import sounddevice as sd from scipy.io import wavfile # call with agruments: # python -m src.record speaker_a train speaker = sys.argv[1] stage = sys.argv[2] folder = Path(\"data/train\") / speaker sample_rate = 16000 chunks = [] def save_chunk(indata, frames, time, status): chunks.append(indata.copy()) input(\"Press Enter to start recording...\") with sd.InputStream(samplerate=sample_rate, channels=1, dtype=\"int16\", callback=save_chunk): input(\"Recording... Press Enter to stop.\") if not chunks: sys.exit(\"No audio recorded.\") audio = np.concatenate(chunks) seconds = round(len(audio) / sample_rate) filename = folder / f\"raw_{stage}_{seconds}.wav\" number = 2 while filename.exists(): filename = folder / f\"raw_{stage}_{seconds}_{number}.wav\" number += 1 wavfile.write(filename, sample_rate, audio) print(\"Saved\", filename) And now I have 6 recordings in total from two speakers.\nI manually moved the recordings to their correct folders.\nSplit recordings into chunks Now I need to split the recordings into small 2-second chunks. They’ll be like small imprints of each speaker’s voice.\nI’m going to convert each of these chunks into a corresponding set of numbers.\nIt seems obvious, but I’d like to put it in bold: A pure AI model can only work with numbers, so any input (sound, text, pictures, etc.) should be converted into numbers first.\nClick to see the Python script for splitting recordings from pathlib import Path import numpy as np from scipy.io import wavfile import matplotlib.pyplot as plt def rms(audio): # Pred umocnenim prevedieme 16-bitove cisla na desatinne, aby nepretiekli. samples = audio.astype(float) return np.sqrt(np.mean(samples ** 2)) for filename in sorted(Path(\"data\").glob(\"*/*/raw_*.wav\")): sample_rate, audio = wavfile.read(filename) # Pri 16 000 Hz obsahuju dve sekundy 32 000 hodnot. chunk_size = 2 * sample_rate chunk_count = len(audio) // chunk_size # Za ticho povazujeme usek s RMS najviac 10 % RMS celej nahravky. silence_threshold = 0.1 * rms(audio) output_folder = filename.parent / \"chunks\" / filename.stem output_folder.mkdir(parents=True, exist_ok=True) saved = 0 # Spracujeme iba cele dvojsekundove useky. for i in range(chunk_count): start = i * chunk_size end = start + chunk_size chunk = audio[start:end] if rms(chunk) \u003c= silence_threshold: continue output_file = output_folder / f\"{i + 1:03}.wav\" wavfile.write(output_file, sample_rate, chunk) saved += 1 print(f\"{filename}: uložených {saved} z {chunk_count} úsekov\") Given the lengths of my recordings, here’s exactly what we have now:\n24 chunks of speaker A in the ’test’ stage 26 chunks of speaker B in the ’test’ stage 69 chunks of speaker A in the ’train’ stage 70 chunks of speaker B in the ’train’ stage 23 chunks of speaker A in the ‘validation’ stage 23 chunks of speaker B in the ‘validation’ stage This is a graphical representation of the sound in a random 2-second chunk. It shows 32,000 values (amplitude on the y-axis) over time (x-axis). The yellow highlight marks the 25 ms section of the chunk shown in the zoomed-in view.\nFourier transform The ingenious Fourier transform helps us convert such an amplitude/time signal into a size/frequency representation. The output tells us how strong each frequency is in the part of the chunk we’re examining. So, for example, for the 25 ms section above, here’s a simplified view of the Fourier transform output in the 2 kHz range:\nThe output of the Fourier transform consists of complex numbers, but we’re only interested in the magnitude here.\nSpectrogram \u0026 Mel spectrogram We still need to somehow transform the chunk’s outputs into numbers that can better represent sound imprints. Here’s the key procedure:\nLet’s take a 25 ms window from the 2-second chunk and perform a Fourier transform (FFT) on it. Let’s do this in 10 ms steps over the whole chunk (with intentional overlaps). The output consists of 198 FFT views of short 25 ms frames. Let’s divide the frequency range into 40 bands. The bands are not linearly spaced because humans can distinguish differences between lower frequencies better than they can between higher ones. We use the Mel distribution. Let’s calculate the power in each band (the weighted sum of the powers of all the frequencies in that band). We use log-Mel to compress the dynamic range and make weaker frequency components more visible. $$ log_{10}(1 + power ) $$\nAfter that, we will get a “log-Mel spectrogram” of the whole 2-second chunk. It can look like this: Now we have a value for the log-transformed power in each of the 40 bands at every step (10 ms). Here’s what it looks like for one band (band 10 in this case) over the whole 2-second chunk:\nAnd from this, we can determine exactly 2 values per band:\nMean of log-transformed power Standard deviation of log-transformed power So the final representation (let’s call it a feature) will be a matrix of the following dimensions:\n139 training chunks x 80 values (means and deviations for 40 bands)\nClick to see the code for feature extraction from pathlib import Path import numpy as np from scipy.io import wavfile # Rovnaké pásma ako v lekcii 05 pre 16 kHz a 25 ms okno. def mel_filters(): frequencies = np.fft.rfftfreq(400, d=1 / 16000) max_mel = 2595 * np.log10(1 + 8000 / 700) mel = np.linspace(0, max_mel, 42) hz = 700 * (10 ** (mel / 2595) - 1) filters = np.zeros((40, 201)) for i in range(40): left, center, right = hz[i:i + 3] for j, frequency in enumerate(frequencies): if left \u003c= frequency \u003c= center: filters[i, j] = (frequency - left) / (center - left) elif center \u003c frequency \u003c= right: filters[i, j] = (right - frequency) / (right - center) return filters filters = mel_filters() def extract_features(audio, sample_rate=16000): if sample_rate != 16000 or audio.shape != (32000,): raise ValueError(\"Očakávam 2 sekundy mono zvuku pri 16 kHz.\") # Lekcie 04 až 06. Každý stĺpec patrí jednému časovému oknu. spectra = [] for start in range(0, len(audio) - 400 + 1, 160): frame = audio[start:start + 400] spectra.append(np.abs(np.fft.rfft(frame)) ** 2) power = np.column_stack(spectra) mel = filters @ power log_mel = np.log10(1 + mel) return np.concatenate([log_mel.mean(axis=1), log_mel.std(axis=1)]) def load_data(stage): features = [] labels = [] for label, speaker in enumerate([\"speaker_a\", \"speaker_b\"]): folder = Path(\"data\") / stage / speaker / \"chunks\" for file in sorted(folder.glob(\"*/*.wav\")): rate, audio = wavfile.read(file) features.append(extract_features(audio, rate)) labels.append(label) return np.array(features), np.array(labels) And finally, let’s get on with the subject of this article. :)\nBuilding a neural network I don’t like to write a lot about theory, but it’s quite necessary here to understand my experiment.\nI already have a training dataset with 69 voice imprints from speaker A and 70 voice imprints from speaker B. Each voice imprint has 80 values.\nSo let’s start with a very simple neural network with 80 inputs, just one neuron in one hidden layer and two output neurons – one for each speaker. Each input is multiplied by its corresponding weight. All these products are summed, a single bias is added, and the result is passed through the ReLU activation function. Like this:\n$$ h = \\operatorname{ReLU}\\left(\\sum_{i=1}^{80} x_i w_i + b_h\\right) $$\nReLU does only one simple thing – it changes its argument to 0 if it’s negative. If the argument is zero or positive, ReLU leaves it unchanged.\nThe output of our hidden neuron is then passed to both output neurons. Each of them has its own weight and bias.\n$$ Z_A = h w_A + b_A $$ $$ Z_B = h w_B + b_B $$\nThe output of this operation is simply two numbers (logits).\nThis model has exactly 85 trainable parameters (80 hidden weights, 1 hidden bias, 2 output weights and 2 output biases). At the beginning, all these parameters are initialized with random values.\nAnd this is where the magic starts. Training is basically a process of finding better values for these 85 numbers. ;)\nLet’s take the first sample from speaker A and push it through our model. As a result, we get two numbers, $Z_A$ and $Z_B$.\nBut how do we interpret these numbers? How confident is our model that the sample belongs to speaker A or B?\nHere comes the Softmax function, which converts our outputs into probabilities.\n$$ P_A = \\frac{e^{Z_A}}{e^{Z_A}+e^{Z_B}} $$ $$ P_B = \\frac{e^{Z_B}}{e^{Z_A}+e^{Z_B}} $$\nThe nice thing about Softmax is that both probabilities are between 0 and 1, and their sum is always 1.\nLet’s say our model produces the following logits:\n(Z_A = 2.5)\n(Z_B = 1.0)\nAfter applying Softmax, we get:\nSpeaker A – 81.76%\nSpeaker B – 18.24%\nSo our model thinks it is more likely that speaker A is talking. But we already know the correct answer. And that’s exactly what we need for the next step.\nNow we know two things. We know the actual speaker, and we know what our model thinks about it.\nBut how good was its prediction? Can we express the quality of this prediction with a single number?\nYes, and this number is called Loss.\nIn our case, we use a function called Cross-Entropy Loss, which is actually very simple. We just take the negative natural logarithm of the probability assigned to the correct speaker.\n$$ L = -\\ln(P_{\\text{correct}}) $$\nIn our example, the actual speaker is A, so:\n$$ L = -\\ln(0.8176) \\approx 0.2014 $$\nBut what if the actual speaker were B and our model produced exactly the same output?\n$$ L = -\\ln(0.1824) \\approx 1.7016 $$\nThe more confidently our model makes a wrong prediction, the higher the loss. And the closer the probability of the correct speaker gets to 1, the closer the loss gets to 0.\nSo our training objective is simple – minimize the loss by adjusting those 85 parameters.\nBackward propagation Now comes the interesting part. We know the loss, but which of our 85 parameters should we change, in which direction and by how much?\nThis is where backpropagation comes into play.\nUsing some beautiful math (partial derivatives and the chain rule), we can calculate how sensitive the loss is to changes in each individual parameter. These derivatives are called gradients.\nAn optimizer then uses these gradients and a predefined learning rate to adjust our weights and biases in an attempt to reduce the loss.\nI did it once by hand on a toy model with just two inputs to see that it really works. But since I don’t remember Dijkstra’s algorithm and don’t need it to implement OSPF, I think once is enough. :)\nTraining And now we simply repeat the whole process over and over again.\nInstead of processing one sample at a time, we can process a small group of samples together. Such a group is called a batch.\nFor each batch, we calculate the loss, perform backpropagation and update our weights and biases.\nOne complete pass through the entire training dataset is called an epoch.\nBut how do we know when to stop training?\nRemember those validation recordings I made at the beginning? Now it’s time to use them. :)\nAfter each epoch, we evaluate our model on the validation dataset without adjusting any parameters.\nAt some point, our model may continue to improve on training data while getting worse on validation data. This phenomenon is called overfitting.\nIn my case, I decided to train the model for 50 epochs and save the version with the lowest validation loss.\nAnd that’s the end of the theory. There’s a lot of information out there about this topic, and it’s not my strongest area, so let’s move on to the actual implementation, training and experimentation with my first model.\nExperiments Let’s continue with my 80 -\u003e 1 -\u003e 2 example (80 inputs, 1 neuron in the hidden layer, 2 neurons in the output layer) and code it.\nI tested it with NumPy and Python operations too, but let’s jump directly to PyTorch, which is more practical for real life.\nI’m using AI-assisted code and recommend it – I have more time to play and understand the underlying concepts instead of hassling with the code itself. ;)\nThe most important parameters to play with are:\nepochs = 50 # Number of all training cycles over all samples hidden_layers = [1] # Number of neurons and layers, [10, 10] set 10 neurons in first and next 10 neurons in secon hidden layers batch_size = 8 # Specify size of buthech of random samples (voice imprints) learning_rate = 0.01 # Defines step how quickly network will learn First, let’s define some useful functions.\nClick to see the code for helper functions import torch from torch import nn def create_model(hidden_layers): model = nn.Sequential() inputs = 80 for neurons in hidden_layers: model.append(nn.Linear(inputs, neurons)) model.append(nn.ReLU()) inputs = neurons # Dve výstupné skóre pre osoby A a B. model.append(nn.Linear(inputs, 2)) return model def load_model(): checkpoint = torch.load(\"runs/model.pt\", map_location=\"cpu\", weights_only=True) if \"hidden_layers\" in checkpoint: hidden_layers = checkpoint[\"hidden_layers\"] else: # Staršie modely mali iba jednu skrytú vrstvu. hidden_layers = [checkpoint[\"model\"][\"0.weight\"].shape[0]] model = create_model(hidden_layers) model.load_state_dict(checkpoint[\"model\"]) model.eval() print(f\"PyTorch | runs/model.pt | skryté vrstvy: {hidden_layers} | epocha: {checkpoint['epoch']}\") return model, checkpoint[\"mean\"], checkpoint[\"std\"] def predict(features, saved_model): model, mean, std = saved_model # Aj jednu nahrávku spracujeme ako dávku s jedným riadkom. x = torch.tensor(features, dtype=torch.float32).reshape(-1, 80) x = (x - mean) / std with torch.no_grad(): scores = model(x) return torch.softmax(scores, dim=1) And let’s continue with the training and evaluation code itself.\nBefore training, I applied one more transformation called standardization. For each of my 80 features, I subtracted its mean and divided the result by its standard deviation. This puts features on a comparable scale and helps the optimizer during training.\nBoth the mean and standard deviation are calculated using training data only and are reused for validation, testing and live predictions.\nClick to see the code for network training import csv from pathlib import Path import torch from torch import nn if __package__: from .features import load_data from .network_torch import create_model else: from features import load_data from network_torch import create_model torch.manual_seed(42) epochs = 50 hidden_layers = [1] # Každé číslo určuje počet neurónov v jednej skrytej vrstve. batch_size = 8 learning_rate = 0.01 Path(\"runs\").mkdir(exist_ok=True) # Načítame rovnaké zvukové príznaky ako pri tréningu v NumPy. x, y = load_data(\"train\") val_x, val_y = load_data(\"validation\") # Konverzia NumPy na PyTorch x = torch.tensor(x, dtype=torch.float32) y = torch.tensor(y, dtype=torch.long) val_x = torch.tensor(val_x, dtype=torch.float32) val_y = torch.tensor(val_y, dtype=torch.long) # Priemer a odchýlku vypočítame iba z tréningových dát. mean = x.mean(dim=0) std = x.std(dim=0, correction=0).clamp(min=0.000001) x = (x - mean) / std val_x = (val_x - mean) / std model = create_model(hidden_layers) print(model) # CrossEntropyLoss očakáva skóre pred softmaxom. loss_function = nn.CrossEntropyLoss() optimizer = torch.optim.SGD(model.parameters(), lr=learning_rate) history = [] best_loss = float(\"inf\") print(\"Epocha Tréning (strata, úspešnosť) Validácia\") for epoch in range(epochs + 1): # V epoche 0 vyhodnotíme sieť ešte pred prvým tréningom. if epoch \u003e 0: model.train() order = torch.randperm(len(x)) for batch in order.split(batch_size): optimizer.zero_grad() scores = model(x[batch]) loss = loss_function(scores, y[batch]) loss.backward() optimizer.step() # Pri vyhodnotení nepotrebujeme gradienty. model.eval() with torch.no_grad(): scores = model(x) loss = loss_function(scores, y).item() accuracy = (scores.argmax(dim=1) == y).float().mean().item() val_scores = model(val_x) val_loss = loss_function(val_scores, val_y).item() val_accuracy = (val_scores.argmax(dim=1) == val_y).float().mean().item() history.append([epoch, loss, accuracy, val_loss, val_accuracy]) print(f\"{epoch:4} {loss:.4f} {accuracy:6.1%} {val_loss:.4f} {val_accuracy:6.1%}\") if val_loss \u003c best_loss: best_loss = val_loss best_epoch = epoch torch.save({ \"model\": model.state_dict(), \"hidden_layers\": hidden_layers, \"mean\": mean, \"std\": std, \"epoch\": epoch, \"speakers\": [\"speaker_a\", \"speaker_b\"] }, \"runs/model.pt\") print(\"Uložená epocha s najnižšou validačnou stratou:\", best_epoch) # Rovnaký formát ako v src/train.py pre grafy v src/plot.py. with open(\"runs/history.csv\", \"w\", newline=\"\") as file: writer = csv.writer(file) writer.writerow([\"epoch\", \"loss\", \"accuracy\", \"val_loss\", \"val_accuracy\"]) writer.writerows(history) My first training run with just one neuron gives me the following:\noutput for 80 -\u003e 1 -\u003e 2\nClick to see the training log epoch loss accuracy val_loss val_accuracy 0 0.8459 50.4% 0.8103 50.0% 1 0.7734 50.4% 0.7470 50.0% 2 0.7350 50.4% 0.7386 50.0% 3 0.6902 50.4% 0.6861 50.0% 4 0.6558 50.4% 0.6589 50.0% 5 0.6245 50.4% 0.6268 50.0% 6 0.5941 50.4% 0.6031 50.0% 7 0.5655 50.4% 0.5736 50.0% 8 0.5379 50.4% 0.5503 50.0% 9 0.5123 50.4% 0.5287 50.0% 10 0.4867 50.4% 0.4965 50.0% 11 0.4632 50.4% 0.4784 50.0% 12 0.4410 50.4% 0.4546 50.0% 13 0.4199 50.4% 0.4326 50.0% 14 0.4001 99.3% 0.4128 89.1% 15 0.3805 100.0% 0.3908 91.3% 16 0.3632 99.3% 0.3770 91.3% 17 0.3462 100.0% 0.3585 91.3% 18 0.3304 100.0% 0.3429 91.3% 19 0.3155 100.0% 0.3271 93.5% 20 0.3018 100.0% 0.3121 93.5% 21 0.2882 100.0% 0.3002 95.7% 22 0.2764 100.0% 0.2863 93.5% 23 0.2643 100.0% 0.2756 95.7% 24 0.2533 100.0% 0.2641 95.7% 25 0.2431 100.0% 0.2536 95.7% 26 0.2334 100.0% 0.2436 95.7% 27 0.2243 100.0% 0.2346 97.8% 28 0.2158 100.0% 0.2260 97.8% 29 0.2077 100.0% 0.2179 100.0% 30 0.2000 100.0% 0.2099 100.0% 31 0.1928 100.0% 0.2027 100.0% 32 0.1864 100.0% 0.1957 100.0% 33 0.1800 100.0% 0.1892 100.0% 34 0.1735 100.0% 0.1834 100.0% 35 0.1680 100.0% 0.1788 100.0% 36 0.1626 100.0% 0.1737 100.0% 37 0.1574 100.0% 0.1678 100.0% 38 0.1525 100.0% 0.1627 100.0% 39 0.1479 100.0% 0.1578 100.0% 40 0.1435 100.0% 0.1532 100.0% 41 0.1392 100.0% 0.1490 100.0% 42 0.1353 100.0% 0.1450 100.0% 43 0.1315 100.0% 0.1411 100.0% 44 0.1278 100.0% 0.1375 100.0% 45 0.1244 100.0% 0.1344 100.0% 46 0.1210 100.0% 0.1308 100.0% 47 0.1179 100.0% 0.1275 100.0% 48 0.1149 100.0% 0.1243 100.0% 49 0.1121 100.0% 0.1216 100.0% 50 0.1093 100.0% 0.1189 100.0% Now let’s change the number of neurons to 300 and stay with one hidden layer (the network is wider now) and see how it looks:\nhidden_layers = [300] And here’s what the output will look like:\n80 -\u003e 300 -\u003e 2\nClick to see the training log epoch loss accuracy val_loss val_accuracy. 0 0.6830 58.3% 0.7375 26.1%. 1 0.5520 77.7% 0.6759 54.3%. 2 0.4394 96.4% 0.5837 76.1% 3 0.3647 97.1% 0.5336 76.1% 4 0.3107 99.3% 0.4881 76.1% 5 0.2607 100.0% 0.4391 82.6% 6 0.2242 100.0% 0.3997 84.8% 7 0.1955 100.0% 0.3714 84.8% 8 0.1710 100.0% 0.3450 84.8% 9 0.1513 100.0% 0.3223 84.8% 10 0.1348 100.0% 0.3006 87.0% 11 0.1210 100.0% 0.2810 91.3% 12 0.1093 100.0% 0.2661 91.3% 13 0.0993 100.0% 0.2521 91.3% 14 0.0907 100.0% 0.2392 91.3% 15 0.0833 100.0% 0.2299 91.3% 16 0.0768 100.0% 0.2201 91.3% 17 0.0710 100.0% 0.2098 91.3% 18 0.0659 100.0% 0.2026 91.3% 19 0.0614 100.0% 0.1957 91.3% 20 0.0574 100.0% 0.1901 91.3% 21 0.0538 100.0% 0.1844 91.3% 22 0.0506 100.0% 0.1773 91.3% 23 0.0476 100.0% 0.1717 93.5% 24 0.0449 100.0% 0.1663 93.5% 25 0.0425 100.0% 0.1612 95.7% 26 0.0402 100.0% 0.1575 95.7% 27 0.0383 100.0% 0.1538 95.7% 28 0.0364 100.0% 0.1512 95.7% 29 0.0346 100.0% 0.1483 95.7% 30 0.0331 100.0% 0.1454 97.8% 31 0.0317 100.0% 0.1431 97.8% 32 0.0303 100.0% 0.1401 97.8% 33 0.0291 100.0% 0.1371 97.8% 34 0.0279 100.0% 0.1345 97.8% 35 0.0269 100.0% 0.1324 97.8% 36 0.0259 100.0% 0.1312 97.8% 37 0.0249 100.0% 0.1297 97.8% 38 0.0240 100.0% 0.1273 97.8% 39 0.0231 100.0% 0.1258 97.8% 40 0.0223 100.0% 0.1235 97.8% 41 0.0216 100.0% 0.1218 97.8% 42 0.0209 100.0% 0.1193 97.8% 43 0.0202 100.0% 0.1174 97.8% 44 0.0196 100.0% 0.1155 97.8% 45 0.0190 100.0% 0.1140 97.8% 46 0.0185 100.0% 0.1128 97.8% 47 0.0179 100.0% 0.1112 97.8% 48 0.0174 100.0% 0.1102 97.8% 49 0.0169 100.0% 0.1092 97.8% 50 0.0165 100.0% 0.1083 97.8% And in the next experiment, I add another hidden layer with 10 neurons – the model becomes deeper:\n80 -\u003e 300 -\u003e 10 -\u003e 2\nClick to see the training log epoch loss accuracy val_loss val_accuracy 0 0.7042 50.4% 0.7147 50.0% 1 0.6752 51.1% 0.7002 50.0% 2 0.6512 54.7% 0.6897 50.0% 3 0.6243 64.7% 0.6806 54.3% 4 0.5934 71.9% 0.6684 56.5% 5 0.5592 82.0% 0.6462 56.5% 6 0.5199 91.4% 0.6236 60.9% 7 0.4750 97.1% 0.5894 65.2% 8 0.4133 100.0% 0.5431 76.1% 9 0.3565 99.3% 0.5028 78.3% 10 0.3053 100.0% 0.4633 76.1% 11 0.2581 100.0% 0.4281 82.6% 12 0.2184 100.0% 0.3867 84.8% 13 0.1843 100.0% 0.3607 84.8% 14 0.1562 100.0% 0.3321 84.8% 15 0.1334 100.0% 0.3066 84.8% 16 0.1150 100.0% 0.2828 87.0% 17 0.0993 100.0% 0.2650 87.0% 18 0.0865 100.0% 0.2484 87.0% 19 0.0762 100.0% 0.2334 87.0% 20 0.0672 100.0% 0.2190 87.0% 21 0.0599 100.0% 0.2119 87.0% 22 0.0539 100.0% 0.2027 87.0% 23 0.0488 100.0% 0.1957 87.0% 24 0.0443 100.0% 0.1898 89.1% 25 0.0404 100.0% 0.1830 89.1% 26 0.0371 100.0% 0.1752 89.1% 27 0.0340 100.0% 0.1696 89.1% 28 0.0314 100.0% 0.1656 89.1% 29 0.0292 100.0% 0.1610 89.1% 30 0.0272 100.0% 0.1550 91.3% 31 0.0254 100.0% 0.1542 91.3% 32 0.0237 100.0% 0.1489 91.3% 33 0.0223 100.0% 0.1476 91.3% 34 0.0210 100.0% 0.1438 91.3% 35 0.0197 100.0% 0.1362 91.3% 36 0.0186 100.0% 0.1323 93.5% 37 0.0177 100.0% 0.1292 93.5% 38 0.0168 100.0% 0.1258 93.5% 39 0.0159 100.0% 0.1245 93.5% 40 0.0152 100.0% 0.1217 93.5% 41 0.0145 100.0% 0.1199 93.5% 42 0.0138 100.0% 0.1188 93.5% 43 0.0132 100.0% 0.1163 93.5% 44 0.0126 100.0% 0.1150 95.7% 45 0.0121 100.0% 0.1131 97.8% 46 0.0117 100.0% 0.1118 97.8% 47 0.0112 100.0% 0.1106 97.8% 48 0.0108 100.0% 0.1098 97.8% 49 0.0104 100.0% 0.1084 97.8% 50 0.0100 100.0% 0.1073 97.8% Pretty strange results led me to the last experiment. I trained a model without any hidden layers at all, with just 80 inputs connected to two output neurons and no ReLU.\n80 -\u003e 2\nClick to see the training log epoch loss accuracy val_loss val_accuracy 0 0.8623 47.5% 1.0519 32.6% 1 0.4779 85.6% 0.6940 50.0% 2 0.3393 95.0% 0.4882 82.6% 3 0.2571 97.8% 0.4065 89.1% 4 0.2085 99.3% 0.3396 93.5% 5 0.1758 100.0% 0.3077 93.5% 6 0.1523 100.0% 0.2694 93.5% 7 0.1338 100.0% 0.2550 95.7% 8 0.1197 100.0% 0.2349 97.8% 9 0.1083 100.0% 0.2133 97.8% 10 0.0997 100.0% 0.2033 95.7% 11 0.0924 100.0% 0.1925 95.7% 12 0.0845 100.0% 0.1839 97.8% 13 0.0788 100.0% 0.1763 97.8% 14 0.0740 100.0% 0.1679 97.8% 15 0.0697 100.0% 0.1614 97.8% 16 0.0660 100.0% 0.1560 97.8% 17 0.0626 100.0% 0.1484 97.8% 18 0.0596 100.0% 0.1449 97.8% 19 0.0569 100.0% 0.1420 97.8% 20 0.0544 100.0% 0.1380 97.8% 21 0.0521 100.0% 0.1357 97.8% 22 0.0499 100.0% 0.1331 100.0% 23 0.0480 100.0% 0.1300 100.0% 24 0.0463 100.0% 0.1262 100.0% 25 0.0447 100.0% 0.1236 100.0% 26 0.0432 100.0% 0.1214 100.0% 27 0.0417 100.0% 0.1189 100.0% 28 0.0404 100.0% 0.1148 100.0% 29 0.0391 100.0% 0.1130 100.0% 30 0.0380 100.0% 0.1116 100.0% 31 0.0369 100.0% 0.1100 100.0% 32 0.0359 100.0% 0.1084 100.0% 33 0.0349 100.0% 0.1067 100.0% 34 0.0340 100.0% 0.1051 100.0% 35 0.0331 100.0% 0.1037 100.0% 36 0.0323 100.0% 0.1027 100.0% 37 0.0315 100.0% 0.1006 100.0% 38 0.0308 100.0% 0.0989 100.0% 39 0.0301 100.0% 0.0977 100.0% 40 0.0294 100.0% 0.0964 100.0% 41 0.0288 100.0% 0.0955 100.0% 42 0.0282 100.0% 0.0944 100.0% 43 0.0276 100.0% 0.0933 100.0% 44 0.0270 100.0% 0.0920 100.0% 45 0.0265 100.0% 0.0913 100.0% 46 0.0260 100.0% 0.0899 100.0% 47 0.0255 100.0% 0.0882 100.0% 48 0.0250 100.0% 0.0875 100.0% 49 0.0245 100.0% 0.0864 100.0% 50 0.0241 100.0% 0.0854 100.0% Let’s summarize the results of all four experiments after 50 epochs.\nArchitecture Parameters Training loss Training accuracy Validation loss Validation accuracy 80 → 1 → 2 85 0.1093 100% 0.1189 100% 80 → 300 → 2 24,902 0.0165 100% 0.1083 97.8% 80 → 300 → 10 → 2 27,332 0.0100 100% 0.1073 97.8% 80 → 2 162 0.0241 100% 0.0854 100% Conclusion Somehow strange results… At least in my experiments, adding more neurons and hidden layers didn’t improve validation accuracy. Interestingly enough, the model without any hidden layers achieved the lowest validation loss of all four models.\nIt is beyond my current understanding of neural network training, but I’d guess that the voices of the two speakers (my daughter and me), represented by numeric imprints, are so obvious and so easily distinguishable by a simple neuron that any additional intelligence on the part of the model just makes it overcomplicated. :) But I’m not sure…\nAs an engineer, I can simply claim that I get the best results with the simplest solution in this particular case.\nFinally, I selected the 80 → 2 model because it achieved the lowest validation loss. I evaluated it on the test dataset – 50 voice samples that the model had never seen during training or validation. It correctly classified 49 out of 50 samples (98% accuracy).\nOdhad A Odhad B Skutočná osoba A 24 0 Skutočná osoba B 1 25 Správne: 49/50 (98.0%) The code is very similar to the validation part.\nAnd finally, the most entertaining part – real-time speaker recognition. :)\nI used a sliding window of 2 seconds, updated every 500 milliseconds. This means that every half a second, the model evaluates the last two seconds of audio captured by my microphone.\nAnd yes, it worked! My little neural network was actually able to distinguish my voice from my daughter’s in real time.\nimport numpy as np import sounddevice as sd if __package__: from .network_torch import load_model from .predict import show_prediction else: from network_torch import load_model from predict import show_prediction model = load_model() print(\"Hovor do mikrofónu. Prvý odhad po 2 sekundách. Ukončenie cez Ctrl+C.\") try: with sd.InputStream(samplerate=16000, channels=1, dtype=\"int16\") as mic: audio, overflow = mic.read(32000) audio = audio[:, 0].copy() while True: show_prediction(audio, model) # Ponecháme posledných 1,5 s a pridáme 0,5 s nového zvuku. new_audio, overflow = mic.read(8000) audio = np.concatenate([audio[8000:], new_audio[:, 0]]) except KeyboardInterrupt: print(\"Hotovo.\") ",
+  "wordCount" : "4422",
+  "inLanguage": "en",
+  "datePublished": "2026-12-25T10:29:06Z",
+  "dateModified": "2026-12-25T10:29:06Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://sbezo.github.io/posts/model_training/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "sbezo.github.io",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://sbezo.github.io/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+
+<body class="" id="top">
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.body.classList.add('dark');
+    } else if (localStorage.getItem("pref-theme") === "light") {
+        document.body.classList.remove('dark')
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.body.classList.add('dark');
+    }
+
+</script>
+
+<header class="header">
+    <nav class="nav">
+        <div class="logo">
+            <a href="https://sbezo.github.io/" accesskey="h" title="sbezo.github.io (Alt + H)">sbezo.github.io</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu">
+            <li>
+                <a href="https://sbezo.github.io/posts/" title="Posts">
+                    <span>Blog</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://sbezo.github.io/tags/" title="Tags">
+                    <span>Tags</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      Training my first neural network
+    </h1>
+    <div class="post-meta"><span title='2026-12-25 10:29:06 +0000 UTC'>December 25, 2026</span>
+
+</div>
+  </header> 
+  <div class="post-content"><p>Whenever somebody talked about AI model training, I honestly suspected that it didn&rsquo;t involve actually setting the weights and biases of neurons but instead involved something like context enrichment through RAG, search or some type of memory.<br>
+I thought it was a special, magical process for the chosen ones and initiated scientists. ;)</p>
+<p>But after a short talk with my chat, I decided to explore this area more closely.</p>
+<h2 id="challenge">Challenge<a hidden class="anchor" aria-hidden="true" href="#challenge">#</a></h2>
+<p>I&rsquo;ve always loved everything about sound and music, and as a former DJ and telecommunications engineer, I already know some theory. ;)<br>
+So I set myself a simple challenge:<br>
+<em><strong>Can I train a small neural network to recognize my voice?</strong></em></p>
+<blockquote>
+<p>My goal is <strong>not</strong> to build a production-ready system.<br>
+I just wanted to see how sound waves are converted into meaningful training data, what exactly a neural network is, what training is, how the math behind forward and backward propagation works and how a trained model evaluates new data. I also wanted to answer a lot of my &ldquo;what if?&rdquo; questions.</p></blockquote>
+<h2 id="data-preparation">Data preparation<a hidden class="anchor" aria-hidden="true" href="#data-preparation">#</a></h2>
+<p>Training a model requires data – a lot of data.<br>
+And preparing data is probably not the most entertaining part of training a model.<br>
+But recording sound turned out to be a surprisingly fun family activity.<br>
+First, I prepared a small Python script to make it easy to record and save audio.</p>
+<h3 id="recording">Recording<a hidden class="anchor" aria-hidden="true" href="#recording">#</a></h3>
+<blockquote>
+<p>My sound setup was very simple – just the integrated mic on my Mac. ;)</p></blockquote>
+<p>I recorded my daughter as speaker A and myself as speaker B. I needed 3 recordings from each speaker:</p>
+<ul>
+<li>training</li>
+<li>validation</li>
+<li>test</li>
+</ul>
+<p>So I prepared 3 different texts, allowing 3 minutes for training and 1 minute each for validation and testing.<br>
+Mono, 16,000 samples per second.</p>
+<blockquote>
+<p>You can also follow along with my code. This time, it&rsquo;s not a plug-and-play repo, but the scripts I used are still fully functional.</p></blockquote>
+<details>
+<summary>Click to see the Python recording script</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> sys
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> pathlib <span style="color:#f92672">import</span> Path
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> numpy <span style="color:#66d9ef">as</span> np
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> sounddevice <span style="color:#66d9ef">as</span> sd
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> scipy.io <span style="color:#f92672">import</span> wavfile
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># call with agruments:</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># python -m src.record speaker_a train</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>speaker <span style="color:#f92672">=</span> sys<span style="color:#f92672">.</span>argv[<span style="color:#ae81ff">1</span>]
+</span></span><span style="display:flex;"><span>stage <span style="color:#f92672">=</span> sys<span style="color:#f92672">.</span>argv[<span style="color:#ae81ff">2</span>]
+</span></span><span style="display:flex;"><span>folder <span style="color:#f92672">=</span> Path(<span style="color:#e6db74">&#34;data/train&#34;</span>) <span style="color:#f92672">/</span> speaker
+</span></span><span style="display:flex;"><span>sample_rate <span style="color:#f92672">=</span> <span style="color:#ae81ff">16000</span>
+</span></span><span style="display:flex;"><span>chunks <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">save_chunk</span>(indata, frames, time, status):
+</span></span><span style="display:flex;"><span>    chunks<span style="color:#f92672">.</span>append(indata<span style="color:#f92672">.</span>copy())
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>input(<span style="color:#e6db74">&#34;Press Enter to start recording...&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">with</span> sd<span style="color:#f92672">.</span>InputStream(samplerate<span style="color:#f92672">=</span>sample_rate, channels<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, dtype<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;int16&#34;</span>, callback<span style="color:#f92672">=</span>save_chunk):
+</span></span><span style="display:flex;"><span>    input(<span style="color:#e6db74">&#34;Recording... Press Enter to stop.&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> <span style="color:#f92672">not</span> chunks:
+</span></span><span style="display:flex;"><span>    sys<span style="color:#f92672">.</span>exit(<span style="color:#e6db74">&#34;No audio recorded.&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>audio <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>concatenate(chunks)
+</span></span><span style="display:flex;"><span>seconds <span style="color:#f92672">=</span> round(len(audio) <span style="color:#f92672">/</span> sample_rate)
+</span></span><span style="display:flex;"><span>filename <span style="color:#f92672">=</span> folder <span style="color:#f92672">/</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;raw_</span><span style="color:#e6db74">{</span>stage<span style="color:#e6db74">}</span><span style="color:#e6db74">_</span><span style="color:#e6db74">{</span>seconds<span style="color:#e6db74">}</span><span style="color:#e6db74">.wav&#34;</span>
+</span></span><span style="display:flex;"><span>number <span style="color:#f92672">=</span> <span style="color:#ae81ff">2</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">while</span> filename<span style="color:#f92672">.</span>exists():
+</span></span><span style="display:flex;"><span>    filename <span style="color:#f92672">=</span> folder <span style="color:#f92672">/</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;raw_</span><span style="color:#e6db74">{</span>stage<span style="color:#e6db74">}</span><span style="color:#e6db74">_</span><span style="color:#e6db74">{</span>seconds<span style="color:#e6db74">}</span><span style="color:#e6db74">_</span><span style="color:#e6db74">{</span>number<span style="color:#e6db74">}</span><span style="color:#e6db74">.wav&#34;</span>
+</span></span><span style="display:flex;"><span>    number <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>wavfile<span style="color:#f92672">.</span>write(filename, sample_rate, audio)
+</span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">&#34;Saved&#34;</span>, filename)
+</span></span></code></pre></div></details>  
+<p>And now I have 6 recordings in total from two speakers.</p>
+<blockquote>
+<p>I manually moved the recordings to their correct folders.</p></blockquote>
+<h3 id="split-recordings-into-chunks">Split recordings into chunks<a hidden class="anchor" aria-hidden="true" href="#split-recordings-into-chunks">#</a></h3>
+<p>Now I need to split the recordings into small 2-second chunks. They&rsquo;ll be like small imprints of each speaker&rsquo;s voice.<br>
+I&rsquo;m going to convert each of these chunks into a corresponding set of numbers.</p>
+<blockquote>
+<p>It seems obvious, but I&rsquo;d like to put it in bold: <strong>A pure AI model can only work with numbers</strong>, so any input (sound, text, pictures, etc.) should be converted into numbers first.</p></blockquote>
+<details>
+<summary>Click to see the Python script for splitting recordings</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> pathlib <span style="color:#f92672">import</span> Path
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> numpy <span style="color:#66d9ef">as</span> np
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> scipy.io <span style="color:#f92672">import</span> wavfile
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> matplotlib.pyplot <span style="color:#66d9ef">as</span> plt
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">rms</span>(audio):
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Pred umocnenim prevedieme 16-bitove cisla na desatinne, aby nepretiekli.</span>
+</span></span><span style="display:flex;"><span>    samples <span style="color:#f92672">=</span> audio<span style="color:#f92672">.</span>astype(float)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> np<span style="color:#f92672">.</span>sqrt(np<span style="color:#f92672">.</span>mean(samples <span style="color:#f92672">**</span> <span style="color:#ae81ff">2</span>))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> filename <span style="color:#f92672">in</span> sorted(Path(<span style="color:#e6db74">&#34;data&#34;</span>)<span style="color:#f92672">.</span>glob(<span style="color:#e6db74">&#34;*/*/raw_*.wav&#34;</span>)):
+</span></span><span style="display:flex;"><span>    sample_rate, audio <span style="color:#f92672">=</span> wavfile<span style="color:#f92672">.</span>read(filename)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Pri 16 000 Hz obsahuju dve sekundy 32 000 hodnot.</span>
+</span></span><span style="display:flex;"><span>    chunk_size <span style="color:#f92672">=</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> sample_rate
+</span></span><span style="display:flex;"><span>    chunk_count <span style="color:#f92672">=</span> len(audio) <span style="color:#f92672">//</span> chunk_size
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Za ticho povazujeme usek s RMS najviac 10 % RMS celej nahravky.</span>
+</span></span><span style="display:flex;"><span>    silence_threshold <span style="color:#f92672">=</span> <span style="color:#ae81ff">0.1</span> <span style="color:#f92672">*</span> rms(audio)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    output_folder <span style="color:#f92672">=</span> filename<span style="color:#f92672">.</span>parent <span style="color:#f92672">/</span> <span style="color:#e6db74">&#34;chunks&#34;</span> <span style="color:#f92672">/</span> filename<span style="color:#f92672">.</span>stem
+</span></span><span style="display:flex;"><span>    output_folder<span style="color:#f92672">.</span>mkdir(parents<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>, exist_ok<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span>    saved <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Spracujeme iba cele dvojsekundove useky.</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(chunk_count):
+</span></span><span style="display:flex;"><span>        start <span style="color:#f92672">=</span> i <span style="color:#f92672">*</span> chunk_size
+</span></span><span style="display:flex;"><span>        end <span style="color:#f92672">=</span> start <span style="color:#f92672">+</span> chunk_size
+</span></span><span style="display:flex;"><span>        chunk <span style="color:#f92672">=</span> audio[start:end]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> rms(chunk) <span style="color:#f92672">&lt;=</span> silence_threshold:
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">continue</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        output_file <span style="color:#f92672">=</span> output_folder <span style="color:#f92672">/</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>i <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span><span style="color:#e6db74">:</span><span style="color:#e6db74">03</span><span style="color:#e6db74">}</span><span style="color:#e6db74">.wav&#34;</span>
+</span></span><span style="display:flex;"><span>        wavfile<span style="color:#f92672">.</span>write(output_file, sample_rate, chunk)
+</span></span><span style="display:flex;"><span>        saved <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>filename<span style="color:#e6db74">}</span><span style="color:#e6db74">: uložených </span><span style="color:#e6db74">{</span>saved<span style="color:#e6db74">}</span><span style="color:#e6db74"> z </span><span style="color:#e6db74">{</span>chunk_count<span style="color:#e6db74">}</span><span style="color:#e6db74"> úsekov&#34;</span>)
+</span></span></code></pre></div></details> 
+<p>Given the lengths of my recordings, here&rsquo;s exactly what we have now:</p>
+<ul>
+<li>24 chunks of speaker A in the &rsquo;test&rsquo; stage</li>
+<li>26 chunks of speaker B in the &rsquo;test&rsquo; stage</li>
+<li>69 chunks of speaker A in the &rsquo;train&rsquo; stage</li>
+<li>70 chunks of speaker B in the &rsquo;train&rsquo; stage</li>
+<li>23 chunks of speaker A in the &lsquo;validation&rsquo; stage</li>
+<li>23 chunks of speaker B in the &lsquo;validation&rsquo; stage</li>
+</ul>
+<p>This is a graphical representation of the sound in a random 2-second chunk. It shows 32,000 values (amplitude on the y-axis) over time (x-axis). The yellow highlight marks the 25 ms section of the chunk shown in the zoomed-in view.</p>
+<p><img loading="lazy" src="/img/model_training_2.png"></p>
+<h3 id="fourier-transform">Fourier transform<a hidden class="anchor" aria-hidden="true" href="#fourier-transform">#</a></h3>
+<p>The ingenious Fourier transform helps us convert such an amplitude/time signal into a size/frequency representation. The output tells us how strong each frequency is in the part of the chunk we&rsquo;re examining. So, for example, for the 25 ms section above, here&rsquo;s a simplified view of the Fourier transform output in the 2 kHz range:</p>
+<blockquote>
+<p>The output of the Fourier transform consists of complex numbers, but we&rsquo;re only interested in the magnitude here.</p></blockquote>
+<p><img loading="lazy" src="/img/model_training_4.png"></p>
+<h3 id="spectrogram--mel-spectrogram">Spectrogram &amp; Mel spectrogram<a hidden class="anchor" aria-hidden="true" href="#spectrogram--mel-spectrogram">#</a></h3>
+<p>We still need to somehow transform the chunk&rsquo;s outputs into numbers that can better represent sound imprints. Here&rsquo;s the key procedure:</p>
+<ul>
+<li>Let&rsquo;s take a 25 ms window from the 2-second chunk and perform a Fourier transform (FFT) on it.</li>
+<li>Let&rsquo;s do this in 10 ms steps over the whole chunk (with intentional overlaps). The output consists of 198 FFT views of short 25 ms frames.</li>
+<li>Let&rsquo;s divide the frequency range into 40 bands.</li>
+<li>The bands are not linearly spaced because humans can distinguish differences between lower frequencies better than they can between higher ones. We use the Mel distribution.</li>
+<li>Let&rsquo;s calculate the power in each band (the weighted sum of the powers of all the frequencies in that band).</li>
+</ul>
+<blockquote>
+<p>We use log-Mel to compress the dynamic range and make weaker frequency components more visible.
+$$
+log_{10}(1 + power )
+$$</p></blockquote>
+<p>After that, we will get a &ldquo;log-Mel spectrogram&rdquo; of the whole 2-second chunk. It can look like this:
+<img alt="alt" loading="lazy" src="/img/model_training_5.jpeg"></p>
+<p>Now we have a value for the log-transformed power in each of the 40 bands at every step (10 ms). Here&rsquo;s what it looks like for one band (band 10 in this case) over the whole 2-second chunk:</p>
+<p><img alt="alt" loading="lazy" src="/img/model_training_6.png"></p>
+<p>And from this, we can determine exactly 2 values per band:</p>
+<ol>
+<li>Mean of log-transformed power</li>
+<li>Standard deviation of log-transformed power</li>
+</ol>
+<p>So the final representation (let&rsquo;s call it a <strong>feature</strong>) will be a matrix of the following dimensions:</p>
+<p><strong>139 training chunks x 80 values (means and deviations for 40 bands)</strong></p>
+<details>
+<summary>Click to see the code for feature extraction</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> pathlib <span style="color:#f92672">import</span> Path
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> numpy <span style="color:#66d9ef">as</span> np
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> scipy.io <span style="color:#f92672">import</span> wavfile
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Rovnaké pásma ako v lekcii 05 pre 16 kHz a 25 ms okno.</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">mel_filters</span>():
+</span></span><span style="display:flex;"><span>    frequencies <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>fft<span style="color:#f92672">.</span>rfftfreq(<span style="color:#ae81ff">400</span>, d<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span> <span style="color:#f92672">/</span> <span style="color:#ae81ff">16000</span>)
+</span></span><span style="display:flex;"><span>    max_mel <span style="color:#f92672">=</span> <span style="color:#ae81ff">2595</span> <span style="color:#f92672">*</span> np<span style="color:#f92672">.</span>log10(<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> <span style="color:#ae81ff">8000</span> <span style="color:#f92672">/</span> <span style="color:#ae81ff">700</span>)
+</span></span><span style="display:flex;"><span>    mel <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>linspace(<span style="color:#ae81ff">0</span>, max_mel, <span style="color:#ae81ff">42</span>)
+</span></span><span style="display:flex;"><span>    hz <span style="color:#f92672">=</span> <span style="color:#ae81ff">700</span> <span style="color:#f92672">*</span> (<span style="color:#ae81ff">10</span> <span style="color:#f92672">**</span> (mel <span style="color:#f92672">/</span> <span style="color:#ae81ff">2595</span>) <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    filters <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>zeros((<span style="color:#ae81ff">40</span>, <span style="color:#ae81ff">201</span>))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">40</span>):
+</span></span><span style="display:flex;"><span>        left, center, right <span style="color:#f92672">=</span> hz[i:i <span style="color:#f92672">+</span> <span style="color:#ae81ff">3</span>]
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">for</span> j, frequency <span style="color:#f92672">in</span> enumerate(frequencies):
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> left <span style="color:#f92672">&lt;=</span> frequency <span style="color:#f92672">&lt;=</span> center:
+</span></span><span style="display:flex;"><span>                filters[i, j] <span style="color:#f92672">=</span> (frequency <span style="color:#f92672">-</span> left) <span style="color:#f92672">/</span> (center <span style="color:#f92672">-</span> left)
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">elif</span> center <span style="color:#f92672">&lt;</span> frequency <span style="color:#f92672">&lt;=</span> right:
+</span></span><span style="display:flex;"><span>                filters[i, j] <span style="color:#f92672">=</span> (right <span style="color:#f92672">-</span> frequency) <span style="color:#f92672">/</span> (right <span style="color:#f92672">-</span> center)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> filters
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>filters <span style="color:#f92672">=</span> mel_filters()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">extract_features</span>(audio, sample_rate<span style="color:#f92672">=</span><span style="color:#ae81ff">16000</span>):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> sample_rate <span style="color:#f92672">!=</span> <span style="color:#ae81ff">16000</span> <span style="color:#f92672">or</span> audio<span style="color:#f92672">.</span>shape <span style="color:#f92672">!=</span> (<span style="color:#ae81ff">32000</span>,):
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">raise</span> <span style="color:#a6e22e">ValueError</span>(<span style="color:#e6db74">&#34;Očakávam 2 sekundy mono zvuku pri 16 kHz.&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Lekcie 04 až 06. Každý stĺpec patrí jednému časovému oknu.</span>
+</span></span><span style="display:flex;"><span>    spectra <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> start <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">0</span>, len(audio) <span style="color:#f92672">-</span> <span style="color:#ae81ff">400</span> <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">160</span>):
+</span></span><span style="display:flex;"><span>        frame <span style="color:#f92672">=</span> audio[start:start <span style="color:#f92672">+</span> <span style="color:#ae81ff">400</span>]
+</span></span><span style="display:flex;"><span>        spectra<span style="color:#f92672">.</span>append(np<span style="color:#f92672">.</span>abs(np<span style="color:#f92672">.</span>fft<span style="color:#f92672">.</span>rfft(frame)) <span style="color:#f92672">**</span> <span style="color:#ae81ff">2</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    power <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>column_stack(spectra)
+</span></span><span style="display:flex;"><span>    mel <span style="color:#f92672">=</span> filters <span style="color:#f92672">@</span> power
+</span></span><span style="display:flex;"><span>    log_mel <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>log10(<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> mel)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> np<span style="color:#f92672">.</span>concatenate([log_mel<span style="color:#f92672">.</span>mean(axis<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>), log_mel<span style="color:#f92672">.</span>std(axis<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)])
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">load_data</span>(stage):
+</span></span><span style="display:flex;"><span>    features <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex;"><span>    labels <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> label, speaker <span style="color:#f92672">in</span> enumerate([<span style="color:#e6db74">&#34;speaker_a&#34;</span>, <span style="color:#e6db74">&#34;speaker_b&#34;</span>]):
+</span></span><span style="display:flex;"><span>        folder <span style="color:#f92672">=</span> Path(<span style="color:#e6db74">&#34;data&#34;</span>) <span style="color:#f92672">/</span> stage <span style="color:#f92672">/</span> speaker <span style="color:#f92672">/</span> <span style="color:#e6db74">&#34;chunks&#34;</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">for</span> file <span style="color:#f92672">in</span> sorted(folder<span style="color:#f92672">.</span>glob(<span style="color:#e6db74">&#34;*/*.wav&#34;</span>)):
+</span></span><span style="display:flex;"><span>            rate, audio <span style="color:#f92672">=</span> wavfile<span style="color:#f92672">.</span>read(file)
+</span></span><span style="display:flex;"><span>            features<span style="color:#f92672">.</span>append(extract_features(audio, rate))
+</span></span><span style="display:flex;"><span>            labels<span style="color:#f92672">.</span>append(label)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> np<span style="color:#f92672">.</span>array(features), np<span style="color:#f92672">.</span>array(labels)
+</span></span></code></pre></div></details> 
+<p>And finally, let&rsquo;s get on with the subject of this article. :)</p>
+<h2 id="building-a-neural-network">Building a neural network<a hidden class="anchor" aria-hidden="true" href="#building-a-neural-network">#</a></h2>
+<blockquote>
+<p>I don&rsquo;t like to write a lot about theory, but it&rsquo;s quite necessary here to understand my experiment.</p></blockquote>
+<p>I already have a training dataset with
+69 voice imprints from speaker A and 70 voice imprints from speaker B.
+Each voice imprint has 80 values.</p>
+<p>So let&rsquo;s start with a very simple neural network with 80 inputs, just one neuron in one hidden layer and two output neurons – one for each speaker.
+Each input is multiplied by its corresponding weight. All these products are summed, a single bias is added, and the result is passed through the ReLU activation function. Like this:</p>
+<p>$$
+h = \operatorname{ReLU}\left(\sum_{i=1}^{80} x_i w_i + b_h\right)
+$$</p>
+<blockquote>
+<p>ReLU does only one simple thing – it changes its argument to 0 if it&rsquo;s negative. If the argument is zero or positive, ReLU leaves it unchanged.</p></blockquote>
+<p>The output of our hidden neuron is then passed to both output neurons. Each of them has its own weight and bias.</p>
+<p>$$
+Z_A = h w_A + b_A
+$$
+$$
+Z_B = h w_B + b_B
+$$</p>
+<p>The output of this operation is simply two numbers (logits).<br>
+This model has exactly 85 trainable parameters (80 hidden weights, 1 hidden bias, 2 output weights and 2 output biases). At the beginning, all these parameters are initialized with <strong>random</strong> values.</p>
+<p>And this is where the magic starts. <strong>Training is basically a process of finding better values for these 85 numbers. ;)</strong></p>
+<p>Let&rsquo;s take the first sample from speaker A and push it through our model. As a result, we get two numbers, $Z_A$ and $Z_B$.</p>
+<p>But how do we interpret these numbers? How confident is our model that the sample belongs to speaker A or B?</p>
+<p>Here comes the Softmax function, which converts our outputs into probabilities.</p>
+<p>$$
+P_A = \frac{e^{Z_A}}{e^{Z_A}+e^{Z_B}}
+$$
+$$
+P_B = \frac{e^{Z_B}}{e^{Z_A}+e^{Z_B}}
+$$</p>
+<p>The nice thing about Softmax is that both probabilities are between 0 and 1, and their sum is always 1.</p>
+<blockquote>
+<p>Let&rsquo;s say our model produces the following logits:<br>
+(Z_A = 2.5)<br>
+(Z_B = 1.0)</p>
+<p>After applying Softmax, we get:<br>
+Speaker A – 81.76%<br>
+Speaker B – 18.24%</p>
+<p>So our model thinks it is more likely that speaker A is talking. But we already know the correct answer. And that&rsquo;s exactly what we need for the next step.</p></blockquote>
+<p>Now we know two things. We know the <strong>actual speaker</strong>, and we know <strong>what our model thinks about it.</strong></p>
+<p><strong>But how good was its prediction?</strong> Can we express the quality of this prediction with a single number?</p>
+<p>Yes, and this number is called <em><strong>Loss.</strong></em></p>
+<p>In our case, we use a function called Cross-Entropy Loss, which is actually very simple. We just take the negative natural logarithm of the probability assigned to the correct speaker.</p>
+<p>$$
+L = -\ln(P_{\text{correct}})
+$$</p>
+<p>In our example, the actual speaker is A, so:</p>
+<p>$$
+L = -\ln(0.8176) \approx 0.2014
+$$</p>
+<p>But what if the actual speaker were B and our model produced exactly the same output?</p>
+<p>$$
+L = -\ln(0.1824) \approx 1.7016
+$$</p>
+<p><strong>The more confidently our model makes a wrong prediction, the higher the loss</strong>. And the closer the probability of the correct speaker gets to 1, the closer the loss gets to 0.</p>
+<p>So our training objective is simple – minimize the loss by adjusting those 85 parameters.</p>
+<h3 id="backward-propagation">Backward propagation<a hidden class="anchor" aria-hidden="true" href="#backward-propagation">#</a></h3>
+<p>Now comes the interesting part. We know the loss, but which of our 85 parameters should we change, in which direction and by how much?</p>
+<p>This is where <strong>backpropagation</strong> comes into play.</p>
+<p>Using some beautiful math (partial derivatives and the chain rule), we can calculate how sensitive the loss is to changes in each individual parameter. These derivatives are called gradients.</p>
+<p>An optimizer then uses these gradients and a predefined learning rate to adjust our weights and biases in an attempt to reduce the loss.</p>
+<blockquote>
+<p>I did it once by hand on a toy model with just two inputs to see that it really works. But since I don&rsquo;t remember Dijkstra&rsquo;s algorithm and don&rsquo;t need it to implement OSPF, I think once is enough. :)</p></blockquote>
+<h3 id="training">Training<a hidden class="anchor" aria-hidden="true" href="#training">#</a></h3>
+<p>And now we simply repeat the whole process over and over again.</p>
+<p>Instead of processing one sample at a time, we can process a small group of samples together. Such a group is called a batch.</p>
+<p>For each batch, we calculate the loss, perform backpropagation and update our weights and biases.</p>
+<p>One complete pass through the entire training dataset is called an <em><strong>epoch</strong></em>.</p>
+<p>But how do we know when to stop training?</p>
+<p>Remember those validation recordings I made at the beginning? Now it&rsquo;s time to use them. :)</p>
+<p>After each epoch, we evaluate our model on the validation dataset without adjusting any parameters.</p>
+<p>At some point, our model may continue to improve on training data while getting worse on validation data. This phenomenon is called overfitting.</p>
+<p>In my case, I decided to train the model for 50 epochs and save the version with the lowest validation loss.</p>
+<p>And that&rsquo;s the end of the theory. There&rsquo;s a lot of information out there about this topic, and it&rsquo;s not my strongest area, so let&rsquo;s move on to the actual implementation, training and experimentation with my first model.</p>
+<h2 id="experiments">Experiments<a hidden class="anchor" aria-hidden="true" href="#experiments">#</a></h2>
+<p>Let&rsquo;s continue with my <code>80 -&gt; 1 -&gt; 2</code> example (80 inputs, 1 neuron in the hidden layer, 2 neurons in the output layer) and code it.</p>
+<blockquote>
+<p>I tested it with NumPy and Python operations too, but let&rsquo;s jump directly to PyTorch, which is more practical for real life.</p></blockquote>
+<blockquote>
+<p>I&rsquo;m using AI-assisted code and recommend it – I have more time to play and understand the underlying concepts instead of hassling with the code itself. ;)</p></blockquote>
+<p>The most important parameters to play with are:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>epochs <span style="color:#f92672">=</span> <span style="color:#ae81ff">50</span> <span style="color:#75715e"># Number of all training cycles over all samples</span>
+</span></span><span style="display:flex;"><span>hidden_layers <span style="color:#f92672">=</span> <span style="color:#f92672">[</span>1<span style="color:#f92672">]</span>  <span style="color:#75715e"># Number of neurons and layers, [10, 10] set 10 neurons in first and next 10 neurons in secon hidden layers</span>
+</span></span><span style="display:flex;"><span>batch_size <span style="color:#f92672">=</span> <span style="color:#ae81ff">8</span> <span style="color:#75715e"># Specify size of buthech of random samples (voice imprints)</span>
+</span></span><span style="display:flex;"><span>learning_rate <span style="color:#f92672">=</span> 0.01 <span style="color:#75715e"># Defines step how quickly network will learn</span>
+</span></span></code></pre></div><p>First, let&rsquo;s define some useful functions.</p>
+<details>
+<summary>Click to see the code for helper functions</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> torch
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> torch <span style="color:#f92672">import</span> nn
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">create_model</span>(hidden_layers):
+</span></span><span style="display:flex;"><span>    model <span style="color:#f92672">=</span> nn<span style="color:#f92672">.</span>Sequential()
+</span></span><span style="display:flex;"><span>    inputs <span style="color:#f92672">=</span> <span style="color:#ae81ff">80</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> neurons <span style="color:#f92672">in</span> hidden_layers:
+</span></span><span style="display:flex;"><span>        model<span style="color:#f92672">.</span>append(nn<span style="color:#f92672">.</span>Linear(inputs, neurons))
+</span></span><span style="display:flex;"><span>        model<span style="color:#f92672">.</span>append(nn<span style="color:#f92672">.</span>ReLU())
+</span></span><span style="display:flex;"><span>        inputs <span style="color:#f92672">=</span> neurons
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Dve výstupné skóre pre osoby A a B.</span>
+</span></span><span style="display:flex;"><span>    model<span style="color:#f92672">.</span>append(nn<span style="color:#f92672">.</span>Linear(inputs, <span style="color:#ae81ff">2</span>))
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> model
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">load_model</span>():
+</span></span><span style="display:flex;"><span>    checkpoint <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>load(<span style="color:#e6db74">&#34;runs/model.pt&#34;</span>, map_location<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;cpu&#34;</span>, weights_only<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> <span style="color:#e6db74">&#34;hidden_layers&#34;</span> <span style="color:#f92672">in</span> checkpoint:
+</span></span><span style="display:flex;"><span>        hidden_layers <span style="color:#f92672">=</span> checkpoint[<span style="color:#e6db74">&#34;hidden_layers&#34;</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># Staršie modely mali iba jednu skrytú vrstvu.</span>
+</span></span><span style="display:flex;"><span>        hidden_layers <span style="color:#f92672">=</span> [checkpoint[<span style="color:#e6db74">&#34;model&#34;</span>][<span style="color:#e6db74">&#34;0.weight&#34;</span>]<span style="color:#f92672">.</span>shape[<span style="color:#ae81ff">0</span>]]
+</span></span><span style="display:flex;"><span>    model <span style="color:#f92672">=</span> create_model(hidden_layers)
+</span></span><span style="display:flex;"><span>    model<span style="color:#f92672">.</span>load_state_dict(checkpoint[<span style="color:#e6db74">&#34;model&#34;</span>])
+</span></span><span style="display:flex;"><span>    model<span style="color:#f92672">.</span>eval()
+</span></span><span style="display:flex;"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;PyTorch | runs/model.pt | skryté vrstvy: </span><span style="color:#e6db74">{</span>hidden_layers<span style="color:#e6db74">}</span><span style="color:#e6db74"> | epocha: </span><span style="color:#e6db74">{</span>checkpoint[<span style="color:#e6db74">&#39;epoch&#39;</span>]<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> model, checkpoint[<span style="color:#e6db74">&#34;mean&#34;</span>], checkpoint[<span style="color:#e6db74">&#34;std&#34;</span>]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">predict</span>(features, saved_model):
+</span></span><span style="display:flex;"><span>    model, mean, std <span style="color:#f92672">=</span> saved_model
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Aj jednu nahrávku spracujeme ako dávku s jedným riadkom.</span>
+</span></span><span style="display:flex;"><span>    x <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>tensor(features, dtype<span style="color:#f92672">=</span>torch<span style="color:#f92672">.</span>float32)<span style="color:#f92672">.</span>reshape(<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">80</span>)
+</span></span><span style="display:flex;"><span>    x <span style="color:#f92672">=</span> (x <span style="color:#f92672">-</span> mean) <span style="color:#f92672">/</span> std
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">with</span> torch<span style="color:#f92672">.</span>no_grad():
+</span></span><span style="display:flex;"><span>        scores <span style="color:#f92672">=</span> model(x)
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> torch<span style="color:#f92672">.</span>softmax(scores, dim<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)
+</span></span></code></pre></div></details> 
+<p>And let&rsquo;s continue with the training and evaluation code itself.</p>
+<blockquote>
+<p>Before training, I applied one more transformation called standardization. For each of my 80 features, I subtracted its mean and divided the result by its standard deviation. This puts features on a comparable scale and helps the optimizer during training.</p></blockquote>
+<blockquote>
+<p>Both the mean and standard deviation are calculated using training data only and are reused for validation, testing and live predictions.</p></blockquote>
+<details>
+<summary>Click to see the code for network training</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> csv
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> pathlib <span style="color:#f92672">import</span> Path
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> torch
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> torch <span style="color:#f92672">import</span> nn
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> __package__:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">from</span> .features <span style="color:#f92672">import</span> load_data
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">from</span> .network_torch <span style="color:#f92672">import</span> create_model
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">from</span> features <span style="color:#f92672">import</span> load_data
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">from</span> network_torch <span style="color:#f92672">import</span> create_model
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>torch<span style="color:#f92672">.</span>manual_seed(<span style="color:#ae81ff">42</span>)
+</span></span><span style="display:flex;"><span>epochs <span style="color:#f92672">=</span> <span style="color:#ae81ff">50</span>
+</span></span><span style="display:flex;"><span>hidden_layers <span style="color:#f92672">=</span> [<span style="color:#ae81ff">1</span>]  <span style="color:#75715e"># Každé číslo určuje počet neurónov v jednej skrytej vrstve.</span>
+</span></span><span style="display:flex;"><span>batch_size <span style="color:#f92672">=</span> <span style="color:#ae81ff">8</span>
+</span></span><span style="display:flex;"><span>learning_rate <span style="color:#f92672">=</span> <span style="color:#ae81ff">0.01</span>
+</span></span><span style="display:flex;"><span>Path(<span style="color:#e6db74">&#34;runs&#34;</span>)<span style="color:#f92672">.</span>mkdir(exist_ok<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Načítame rovnaké zvukové príznaky ako pri tréningu v NumPy.</span>
+</span></span><span style="display:flex;"><span>x, y <span style="color:#f92672">=</span> load_data(<span style="color:#e6db74">&#34;train&#34;</span>)
+</span></span><span style="display:flex;"><span>val_x, val_y <span style="color:#f92672">=</span> load_data(<span style="color:#e6db74">&#34;validation&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Konverzia NumPy na PyTorch</span>
+</span></span><span style="display:flex;"><span>x <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>tensor(x, dtype<span style="color:#f92672">=</span>torch<span style="color:#f92672">.</span>float32)
+</span></span><span style="display:flex;"><span>y <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>tensor(y, dtype<span style="color:#f92672">=</span>torch<span style="color:#f92672">.</span>long)
+</span></span><span style="display:flex;"><span>val_x <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>tensor(val_x, dtype<span style="color:#f92672">=</span>torch<span style="color:#f92672">.</span>float32)
+</span></span><span style="display:flex;"><span>val_y <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>tensor(val_y, dtype<span style="color:#f92672">=</span>torch<span style="color:#f92672">.</span>long)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Priemer a odchýlku vypočítame iba z tréningových dát.</span>
+</span></span><span style="display:flex;"><span>mean <span style="color:#f92672">=</span> x<span style="color:#f92672">.</span>mean(dim<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>)
+</span></span><span style="display:flex;"><span>std <span style="color:#f92672">=</span> x<span style="color:#f92672">.</span>std(dim<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>, correction<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>)<span style="color:#f92672">.</span>clamp(min<span style="color:#f92672">=</span><span style="color:#ae81ff">0.000001</span>)
+</span></span><span style="display:flex;"><span>x <span style="color:#f92672">=</span> (x <span style="color:#f92672">-</span> mean) <span style="color:#f92672">/</span> std
+</span></span><span style="display:flex;"><span>val_x <span style="color:#f92672">=</span> (val_x <span style="color:#f92672">-</span> mean) <span style="color:#f92672">/</span> std
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>model <span style="color:#f92672">=</span> create_model(hidden_layers)
+</span></span><span style="display:flex;"><span>print(model)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># CrossEntropyLoss očakáva skóre pred softmaxom.</span>
+</span></span><span style="display:flex;"><span>loss_function <span style="color:#f92672">=</span> nn<span style="color:#f92672">.</span>CrossEntropyLoss()
+</span></span><span style="display:flex;"><span>optimizer <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>optim<span style="color:#f92672">.</span>SGD(model<span style="color:#f92672">.</span>parameters(), lr<span style="color:#f92672">=</span>learning_rate)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>history <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex;"><span>best_loss <span style="color:#f92672">=</span> float(<span style="color:#e6db74">&#34;inf&#34;</span>)
+</span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">&#34;Epocha   Tréning (strata, úspešnosť)   Validácia&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> epoch <span style="color:#f92672">in</span> range(epochs <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>):
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># V epoche 0 vyhodnotíme sieť ešte pred prvým tréningom.</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> epoch <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>:
+</span></span><span style="display:flex;"><span>        model<span style="color:#f92672">.</span>train()
+</span></span><span style="display:flex;"><span>        order <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>randperm(len(x))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">for</span> batch <span style="color:#f92672">in</span> order<span style="color:#f92672">.</span>split(batch_size):
+</span></span><span style="display:flex;"><span>            optimizer<span style="color:#f92672">.</span>zero_grad()
+</span></span><span style="display:flex;"><span>            scores <span style="color:#f92672">=</span> model(x[batch])
+</span></span><span style="display:flex;"><span>            loss <span style="color:#f92672">=</span> loss_function(scores, y[batch])
+</span></span><span style="display:flex;"><span>            loss<span style="color:#f92672">.</span>backward()
+</span></span><span style="display:flex;"><span>            optimizer<span style="color:#f92672">.</span>step()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Pri vyhodnotení nepotrebujeme gradienty.</span>
+</span></span><span style="display:flex;"><span>    model<span style="color:#f92672">.</span>eval()
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">with</span> torch<span style="color:#f92672">.</span>no_grad():
+</span></span><span style="display:flex;"><span>        scores <span style="color:#f92672">=</span> model(x)
+</span></span><span style="display:flex;"><span>        loss <span style="color:#f92672">=</span> loss_function(scores, y)<span style="color:#f92672">.</span>item()
+</span></span><span style="display:flex;"><span>        accuracy <span style="color:#f92672">=</span> (scores<span style="color:#f92672">.</span>argmax(dim<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>) <span style="color:#f92672">==</span> y)<span style="color:#f92672">.</span>float()<span style="color:#f92672">.</span>mean()<span style="color:#f92672">.</span>item()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        val_scores <span style="color:#f92672">=</span> model(val_x)
+</span></span><span style="display:flex;"><span>        val_loss <span style="color:#f92672">=</span> loss_function(val_scores, val_y)<span style="color:#f92672">.</span>item()
+</span></span><span style="display:flex;"><span>        val_accuracy <span style="color:#f92672">=</span> (val_scores<span style="color:#f92672">.</span>argmax(dim<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>) <span style="color:#f92672">==</span> val_y)<span style="color:#f92672">.</span>float()<span style="color:#f92672">.</span>mean()<span style="color:#f92672">.</span>item()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    history<span style="color:#f92672">.</span>append([epoch, loss, accuracy, val_loss, val_accuracy])
+</span></span><span style="display:flex;"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>epoch<span style="color:#e6db74">:</span><span style="color:#e6db74">4</span><span style="color:#e6db74">}</span><span style="color:#e6db74">       </span><span style="color:#e6db74">{</span>loss<span style="color:#e6db74">:</span><span style="color:#e6db74">.4f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">   </span><span style="color:#e6db74">{</span>accuracy<span style="color:#e6db74">:</span><span style="color:#e6db74">6.1%</span><span style="color:#e6db74">}</span><span style="color:#e6db74">           </span><span style="color:#e6db74">{</span>val_loss<span style="color:#e6db74">:</span><span style="color:#e6db74">.4f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">   </span><span style="color:#e6db74">{</span>val_accuracy<span style="color:#e6db74">:</span><span style="color:#e6db74">6.1%</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> val_loss <span style="color:#f92672">&lt;</span> best_loss:
+</span></span><span style="display:flex;"><span>        best_loss <span style="color:#f92672">=</span> val_loss
+</span></span><span style="display:flex;"><span>        best_epoch <span style="color:#f92672">=</span> epoch
+</span></span><span style="display:flex;"><span>        torch<span style="color:#f92672">.</span>save({
+</span></span><span style="display:flex;"><span>            <span style="color:#e6db74">&#34;model&#34;</span>: model<span style="color:#f92672">.</span>state_dict(),
+</span></span><span style="display:flex;"><span>            <span style="color:#e6db74">&#34;hidden_layers&#34;</span>: hidden_layers,
+</span></span><span style="display:flex;"><span>            <span style="color:#e6db74">&#34;mean&#34;</span>: mean,
+</span></span><span style="display:flex;"><span>            <span style="color:#e6db74">&#34;std&#34;</span>: std,
+</span></span><span style="display:flex;"><span>            <span style="color:#e6db74">&#34;epoch&#34;</span>: epoch,
+</span></span><span style="display:flex;"><span>            <span style="color:#e6db74">&#34;speakers&#34;</span>: [<span style="color:#e6db74">&#34;speaker_a&#34;</span>, <span style="color:#e6db74">&#34;speaker_b&#34;</span>]
+</span></span><span style="display:flex;"><span>        }, <span style="color:#e6db74">&#34;runs/model.pt&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">&#34;Uložená epocha s najnižšou validačnou stratou:&#34;</span>, best_epoch)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Rovnaký formát ako v src/train.py pre grafy v src/plot.py.</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">with</span> open(<span style="color:#e6db74">&#34;runs/history.csv&#34;</span>, <span style="color:#e6db74">&#34;w&#34;</span>, newline<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;&#34;</span>) <span style="color:#66d9ef">as</span> file:
+</span></span><span style="display:flex;"><span>    writer <span style="color:#f92672">=</span> csv<span style="color:#f92672">.</span>writer(file)
+</span></span><span style="display:flex;"><span>    writer<span style="color:#f92672">.</span>writerow([<span style="color:#e6db74">&#34;epoch&#34;</span>, <span style="color:#e6db74">&#34;loss&#34;</span>, <span style="color:#e6db74">&#34;accuracy&#34;</span>, <span style="color:#e6db74">&#34;val_loss&#34;</span>, <span style="color:#e6db74">&#34;val_accuracy&#34;</span>])
+</span></span><span style="display:flex;"><span>    writer<span style="color:#f92672">.</span>writerows(history)
+</span></span></code></pre></div></details> 
+<p>My first training run with just one neuron gives me the following:</p>
+<blockquote>
+<p>output for 80 -&gt; 1 -&gt; 2</p></blockquote>
+<details>
+<summary>Click to see the training log</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span> epoch   loss      accuracy        val_loss  val_accuracy    
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">0</span>       0.8459    50.4%           0.8103    50.0%    
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">1</span>       0.7734    50.4%           0.7470    50.0%    
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">2</span>       0.7350    50.4%           0.7386    50.0%    
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">3</span>       0.6902    50.4%           0.6861    50.0%    
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">4</span>       0.6558    50.4%           0.6589    50.0%    
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">5</span>       0.6245    50.4%           0.6268    50.0%    
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">6</span>       0.5941    50.4%           0.6031    50.0%    
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">7</span>       0.5655    50.4%           0.5736    50.0%    
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">8</span>       0.5379    50.4%           0.5503    50.0%    
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">9</span>       0.5123    50.4%           0.5287    50.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">10</span>       0.4867    50.4%           0.4965    50.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">11</span>       0.4632    50.4%           0.4784    50.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">12</span>       0.4410    50.4%           0.4546    50.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">13</span>       0.4199    50.4%           0.4326    50.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">14</span>       0.4001    99.3%           0.4128    89.1%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">15</span>       0.3805   100.0%           0.3908    91.3%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">16</span>       0.3632    99.3%           0.3770    91.3%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">17</span>       0.3462   100.0%           0.3585    91.3%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">18</span>       0.3304   100.0%           0.3429    91.3%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">19</span>       0.3155   100.0%           0.3271    93.5%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">20</span>       0.3018   100.0%           0.3121    93.5%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">21</span>       0.2882   100.0%           0.3002    95.7%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">22</span>       0.2764   100.0%           0.2863    93.5%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">23</span>       0.2643   100.0%           0.2756    95.7%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">24</span>       0.2533   100.0%           0.2641    95.7%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">25</span>       0.2431   100.0%           0.2536    95.7%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">26</span>       0.2334   100.0%           0.2436    95.7%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">27</span>       0.2243   100.0%           0.2346    97.8%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">28</span>       0.2158   100.0%           0.2260    97.8%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">29</span>       0.2077   100.0%           0.2179   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">30</span>       0.2000   100.0%           0.2099   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">31</span>       0.1928   100.0%           0.2027   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">32</span>       0.1864   100.0%           0.1957   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">33</span>       0.1800   100.0%           0.1892   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">34</span>       0.1735   100.0%           0.1834   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">35</span>       0.1680   100.0%           0.1788   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">36</span>       0.1626   100.0%           0.1737   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">37</span>       0.1574   100.0%           0.1678   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">38</span>       0.1525   100.0%           0.1627   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">39</span>       0.1479   100.0%           0.1578   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">40</span>       0.1435   100.0%           0.1532   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">41</span>       0.1392   100.0%           0.1490   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">42</span>       0.1353   100.0%           0.1450   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">43</span>       0.1315   100.0%           0.1411   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">44</span>       0.1278   100.0%           0.1375   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">45</span>       0.1244   100.0%           0.1344   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">46</span>       0.1210   100.0%           0.1308   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">47</span>       0.1179   100.0%           0.1275   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">48</span>       0.1149   100.0%           0.1243   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">49</span>       0.1121   100.0%           0.1216   100.0%    
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">50</span>       0.1093   100.0%           0.1189   100.0%    
+</span></span></code></pre></div></details> 
+<p>Now let&rsquo;s change the number of neurons to 300 and stay with one hidden layer (the network is wider now) and see how it looks:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>hidden_layers <span style="color:#f92672">=</span> [<span style="color:#ae81ff">300</span>]   
+</span></span></code></pre></div><p>And here&rsquo;s what the output will look like:</p>
+<blockquote>
+<p>80 -&gt; 300 -&gt; 2</p></blockquote>
+<details>
+<summary>Click to see the training log</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>  epoch   loss      accuracy        val_loss  val_accuracy.    
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">0</span>       0.6830    58.3%           0.7375    26.1%.    
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">1</span>       0.5520    77.7%           0.6759    54.3%.    
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">2</span>       0.4394    96.4%           0.5837    76.1%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">3</span>       0.3647    97.1%           0.5336    76.1%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">4</span>       0.3107    99.3%           0.4881    76.1%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">5</span>       0.2607   100.0%           0.4391    82.6%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">6</span>       0.2242   100.0%           0.3997    84.8%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">7</span>       0.1955   100.0%           0.3714    84.8%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">8</span>       0.1710   100.0%           0.3450    84.8%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">9</span>       0.1513   100.0%           0.3223    84.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">10</span>       0.1348   100.0%           0.3006    87.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">11</span>       0.1210   100.0%           0.2810    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">12</span>       0.1093   100.0%           0.2661    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">13</span>       0.0993   100.0%           0.2521    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">14</span>       0.0907   100.0%           0.2392    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">15</span>       0.0833   100.0%           0.2299    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">16</span>       0.0768   100.0%           0.2201    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">17</span>       0.0710   100.0%           0.2098    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">18</span>       0.0659   100.0%           0.2026    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">19</span>       0.0614   100.0%           0.1957    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">20</span>       0.0574   100.0%           0.1901    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">21</span>       0.0538   100.0%           0.1844    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">22</span>       0.0506   100.0%           0.1773    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">23</span>       0.0476   100.0%           0.1717    93.5%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">24</span>       0.0449   100.0%           0.1663    93.5%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">25</span>       0.0425   100.0%           0.1612    95.7%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">26</span>       0.0402   100.0%           0.1575    95.7%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">27</span>       0.0383   100.0%           0.1538    95.7%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">28</span>       0.0364   100.0%           0.1512    95.7%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">29</span>       0.0346   100.0%           0.1483    95.7%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">30</span>       0.0331   100.0%           0.1454    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">31</span>       0.0317   100.0%           0.1431    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">32</span>       0.0303   100.0%           0.1401    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">33</span>       0.0291   100.0%           0.1371    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">34</span>       0.0279   100.0%           0.1345    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">35</span>       0.0269   100.0%           0.1324    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">36</span>       0.0259   100.0%           0.1312    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">37</span>       0.0249   100.0%           0.1297    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">38</span>       0.0240   100.0%           0.1273    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">39</span>       0.0231   100.0%           0.1258    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">40</span>       0.0223   100.0%           0.1235    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">41</span>       0.0216   100.0%           0.1218    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">42</span>       0.0209   100.0%           0.1193    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">43</span>       0.0202   100.0%           0.1174    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">44</span>       0.0196   100.0%           0.1155    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">45</span>       0.0190   100.0%           0.1140    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">46</span>       0.0185   100.0%           0.1128    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">47</span>       0.0179   100.0%           0.1112    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">48</span>       0.0174   100.0%           0.1102    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">49</span>       0.0169   100.0%           0.1092    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">50</span>       0.0165   100.0%           0.1083    97.8%
+</span></span></code></pre></div></details> 
+<p>And in the next experiment, I add another hidden layer with 10 neurons – the model becomes deeper:</p>
+<blockquote>
+<p>80 -&gt; 300 -&gt; 10 -&gt; 2</p></blockquote>
+<details>
+<summary>Click to see the training log</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>  epoch   loss      accuracy        val_loss  val_accuracy
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">0</span>       0.7042    50.4%           0.7147    50.0%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">1</span>       0.6752    51.1%           0.7002    50.0%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">2</span>       0.6512    54.7%           0.6897    50.0%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">3</span>       0.6243    64.7%           0.6806    54.3%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">4</span>       0.5934    71.9%           0.6684    56.5%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">5</span>       0.5592    82.0%           0.6462    56.5%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">6</span>       0.5199    91.4%           0.6236    60.9%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">7</span>       0.4750    97.1%           0.5894    65.2%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">8</span>       0.4133   100.0%           0.5431    76.1%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">9</span>       0.3565    99.3%           0.5028    78.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">10</span>       0.3053   100.0%           0.4633    76.1%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">11</span>       0.2581   100.0%           0.4281    82.6%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">12</span>       0.2184   100.0%           0.3867    84.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">13</span>       0.1843   100.0%           0.3607    84.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">14</span>       0.1562   100.0%           0.3321    84.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">15</span>       0.1334   100.0%           0.3066    84.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">16</span>       0.1150   100.0%           0.2828    87.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">17</span>       0.0993   100.0%           0.2650    87.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">18</span>       0.0865   100.0%           0.2484    87.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">19</span>       0.0762   100.0%           0.2334    87.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">20</span>       0.0672   100.0%           0.2190    87.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">21</span>       0.0599   100.0%           0.2119    87.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">22</span>       0.0539   100.0%           0.2027    87.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">23</span>       0.0488   100.0%           0.1957    87.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">24</span>       0.0443   100.0%           0.1898    89.1%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">25</span>       0.0404   100.0%           0.1830    89.1%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">26</span>       0.0371   100.0%           0.1752    89.1%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">27</span>       0.0340   100.0%           0.1696    89.1%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">28</span>       0.0314   100.0%           0.1656    89.1%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">29</span>       0.0292   100.0%           0.1610    89.1%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">30</span>       0.0272   100.0%           0.1550    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">31</span>       0.0254   100.0%           0.1542    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">32</span>       0.0237   100.0%           0.1489    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">33</span>       0.0223   100.0%           0.1476    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">34</span>       0.0210   100.0%           0.1438    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">35</span>       0.0197   100.0%           0.1362    91.3%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">36</span>       0.0186   100.0%           0.1323    93.5%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">37</span>       0.0177   100.0%           0.1292    93.5%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">38</span>       0.0168   100.0%           0.1258    93.5%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">39</span>       0.0159   100.0%           0.1245    93.5%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">40</span>       0.0152   100.0%           0.1217    93.5%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">41</span>       0.0145   100.0%           0.1199    93.5%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">42</span>       0.0138   100.0%           0.1188    93.5%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">43</span>       0.0132   100.0%           0.1163    93.5%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">44</span>       0.0126   100.0%           0.1150    95.7%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">45</span>       0.0121   100.0%           0.1131    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">46</span>       0.0117   100.0%           0.1118    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">47</span>       0.0112   100.0%           0.1106    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">48</span>       0.0108   100.0%           0.1098    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">49</span>       0.0104   100.0%           0.1084    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">50</span>       0.0100   100.0%           0.1073    97.8%
+</span></span></code></pre></div></details> 
+<p>Pretty strange results led me to the last experiment. I trained a model without any hidden layers at all, with just 80 inputs connected to two output neurons and no ReLU.</p>
+<blockquote>
+<p>80 -&gt; 2</p></blockquote>
+<details>
+<summary>Click to see the training log</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>  epoch   loss      accuracy        val_loss  val_accuracy
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">0</span>       0.8623    47.5%           1.0519    32.6%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">1</span>       0.4779    85.6%           0.6940    50.0%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">2</span>       0.3393    95.0%           0.4882    82.6%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">3</span>       0.2571    97.8%           0.4065    89.1%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">4</span>       0.2085    99.3%           0.3396    93.5%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">5</span>       0.1758   100.0%           0.3077    93.5%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">6</span>       0.1523   100.0%           0.2694    93.5%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">7</span>       0.1338   100.0%           0.2550    95.7%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">8</span>       0.1197   100.0%           0.2349    97.8%
+</span></span><span style="display:flex;"><span>   <span style="color:#ae81ff">9</span>       0.1083   100.0%           0.2133    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">10</span>       0.0997   100.0%           0.2033    95.7%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">11</span>       0.0924   100.0%           0.1925    95.7%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">12</span>       0.0845   100.0%           0.1839    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">13</span>       0.0788   100.0%           0.1763    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">14</span>       0.0740   100.0%           0.1679    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">15</span>       0.0697   100.0%           0.1614    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">16</span>       0.0660   100.0%           0.1560    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">17</span>       0.0626   100.0%           0.1484    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">18</span>       0.0596   100.0%           0.1449    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">19</span>       0.0569   100.0%           0.1420    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">20</span>       0.0544   100.0%           0.1380    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">21</span>       0.0521   100.0%           0.1357    97.8%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">22</span>       0.0499   100.0%           0.1331   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">23</span>       0.0480   100.0%           0.1300   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">24</span>       0.0463   100.0%           0.1262   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">25</span>       0.0447   100.0%           0.1236   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">26</span>       0.0432   100.0%           0.1214   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">27</span>       0.0417   100.0%           0.1189   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">28</span>       0.0404   100.0%           0.1148   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">29</span>       0.0391   100.0%           0.1130   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">30</span>       0.0380   100.0%           0.1116   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">31</span>       0.0369   100.0%           0.1100   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">32</span>       0.0359   100.0%           0.1084   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">33</span>       0.0349   100.0%           0.1067   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">34</span>       0.0340   100.0%           0.1051   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">35</span>       0.0331   100.0%           0.1037   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">36</span>       0.0323   100.0%           0.1027   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">37</span>       0.0315   100.0%           0.1006   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">38</span>       0.0308   100.0%           0.0989   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">39</span>       0.0301   100.0%           0.0977   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">40</span>       0.0294   100.0%           0.0964   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">41</span>       0.0288   100.0%           0.0955   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">42</span>       0.0282   100.0%           0.0944   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">43</span>       0.0276   100.0%           0.0933   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">44</span>       0.0270   100.0%           0.0920   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">45</span>       0.0265   100.0%           0.0913   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">46</span>       0.0260   100.0%           0.0899   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">47</span>       0.0255   100.0%           0.0882   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">48</span>       0.0250   100.0%           0.0875   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">49</span>       0.0245   100.0%           0.0864   100.0%
+</span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">50</span>       0.0241   100.0%           0.0854   100.0%
+</span></span></code></pre></div></details> 
+<p>Let&rsquo;s summarize the results of all four experiments after 50 epochs.</p>
+<table>
+  <thead>
+      <tr>
+          <th>Architecture</th>
+          <th style="text-align: right">Parameters</th>
+          <th style="text-align: right">Training loss</th>
+          <th style="text-align: right">Training accuracy</th>
+          <th style="text-align: right">Validation loss</th>
+          <th style="text-align: right">Validation accuracy</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>80 → 1 → 2</td>
+          <td style="text-align: right">85</td>
+          <td style="text-align: right">0.1093</td>
+          <td style="text-align: right">100%</td>
+          <td style="text-align: right">0.1189</td>
+          <td style="text-align: right"><strong>100%</strong></td>
+      </tr>
+      <tr>
+          <td>80 → 300 → 2</td>
+          <td style="text-align: right">24,902</td>
+          <td style="text-align: right">0.0165</td>
+          <td style="text-align: right">100%</td>
+          <td style="text-align: right">0.1083</td>
+          <td style="text-align: right">97.8%</td>
+      </tr>
+      <tr>
+          <td>80 → 300 → 10 → 2</td>
+          <td style="text-align: right">27,332</td>
+          <td style="text-align: right"><strong>0.0100</strong></td>
+          <td style="text-align: right">100%</td>
+          <td style="text-align: right">0.1073</td>
+          <td style="text-align: right">97.8%</td>
+      </tr>
+      <tr>
+          <td>80 → 2</td>
+          <td style="text-align: right">162</td>
+          <td style="text-align: right">0.0241</td>
+          <td style="text-align: right">100%</td>
+          <td style="text-align: right"><strong>0.0854</strong></td>
+          <td style="text-align: right"><strong>100%</strong></td>
+      </tr>
+  </tbody>
+</table>
+<h2 id="conclusion">Conclusion<a hidden class="anchor" aria-hidden="true" href="#conclusion">#</a></h2>
+<p>Somehow strange results&hellip; At least in my experiments, adding more neurons and hidden layers didn&rsquo;t improve validation accuracy. Interestingly enough, the model without any hidden layers achieved the lowest validation loss of all four models.</p>
+<p>It is beyond my current understanding of neural network training, but I&rsquo;d guess that the voices of the two speakers (my daughter and me), represented by numeric imprints, are so obvious and so easily distinguishable by a simple neuron that any additional intelligence on the part of the model just makes it overcomplicated. :) But I&rsquo;m not sure&hellip;</p>
+<p>As an engineer, I can simply claim that I get the best results with the simplest solution in this particular case.<br>
+Finally, I selected the 80 → 2 model because it achieved the lowest validation loss. I evaluated it on the test dataset – 50 voice samples that the model had never seen during training or validation. It correctly classified 49 out of 50 samples (98% accuracy).</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>                 Odhad A   Odhad B
+</span></span><span style="display:flex;"><span>Skutočná osoba A      <span style="color:#ae81ff">24</span>         <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>Skutočná osoba B       <span style="color:#ae81ff">1</span>        <span style="color:#ae81ff">25</span>
+</span></span><span style="display:flex;"><span>Správne: 49/50 <span style="color:#f92672">(</span>98.0%<span style="color:#f92672">)</span>
+</span></span></code></pre></div><blockquote>
+<p>The code is very similar to the validation part.</p></blockquote>
+<p>And finally, the most entertaining part – real-time speaker recognition. :)</p>
+<p>I used a sliding window of 2 seconds, updated every 500 milliseconds. This means that every half a second, the model evaluates the last two seconds of audio captured by my microphone.</p>
+<p>And yes, it worked! My little neural network was actually able to distinguish my voice from my daughter&rsquo;s in real time.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> numpy <span style="color:#66d9ef">as</span> np
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> sounddevice <span style="color:#66d9ef">as</span> sd
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> __package__:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">from</span> .network_torch <span style="color:#f92672">import</span> load_model
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">from</span> .predict <span style="color:#f92672">import</span> show_prediction
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">from</span> network_torch <span style="color:#f92672">import</span> load_model
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">from</span> predict <span style="color:#f92672">import</span> show_prediction
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>model <span style="color:#f92672">=</span> load_model()
+</span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">&#34;Hovor do mikrofónu. Prvý odhad po 2 sekundách. Ukončenie cez Ctrl+C.&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">try</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">with</span> sd<span style="color:#f92672">.</span>InputStream(samplerate<span style="color:#f92672">=</span><span style="color:#ae81ff">16000</span>, channels<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, dtype<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;int16&#34;</span>) <span style="color:#66d9ef">as</span> mic:
+</span></span><span style="display:flex;"><span>        audio, overflow <span style="color:#f92672">=</span> mic<span style="color:#f92672">.</span>read(<span style="color:#ae81ff">32000</span>)
+</span></span><span style="display:flex;"><span>        audio <span style="color:#f92672">=</span> audio[:, <span style="color:#ae81ff">0</span>]<span style="color:#f92672">.</span>copy()
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">while</span> <span style="color:#66d9ef">True</span>:
+</span></span><span style="display:flex;"><span>            show_prediction(audio, model)
+</span></span><span style="display:flex;"><span>            <span style="color:#75715e"># Ponecháme posledných 1,5 s a pridáme 0,5 s nového zvuku.</span>
+</span></span><span style="display:flex;"><span>            new_audio, overflow <span style="color:#f92672">=</span> mic<span style="color:#f92672">.</span>read(<span style="color:#ae81ff">8000</span>)
+</span></span><span style="display:flex;"><span>            audio <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>concatenate([audio[<span style="color:#ae81ff">8000</span>:], new_audio[:, <span style="color:#ae81ff">0</span>]])
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">except</span> <span style="color:#a6e22e">KeyboardInterrupt</span>:
+</span></span><span style="display:flex;"><span>    print(<span style="color:#e6db74">&#34;Hotovo.&#34;</span>)
+</span></span></code></pre></div>
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+    </ul>
+
+<ul class="share-buttons">
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Training my first neural network on linkedin"
+            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fsbezo.github.io%2fposts%2fmodel_training%2f&amp;title=Training%20my%20first%20neural%20network&amp;summary=Training%20my%20first%20neural%20network&amp;source=https%3a%2f%2fsbezo.github.io%2fposts%2fmodel_training%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Training my first neural network on reddit"
+            href="https://reddit.com/submit?url=https%3a%2f%2fsbezo.github.io%2fposts%2fmodel_training%2f&title=Training%20my%20first%20neural%20network">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-3.446,265.638c0,-22.964 -18.616,-41.58 -41.58,-41.58c-11.211,0 -21.361,4.457 -28.841,11.666c-28.424,-20.508 -67.586,-33.757 -111.204,-35.278l18.941,-89.121l61.884,13.157c0.756,15.734 13.642,28.29 29.56,28.29c16.407,0 29.706,-13.299 29.706,-29.701c0,-16.403 -13.299,-29.702 -29.706,-29.702c-11.666,0 -21.657,6.792 -26.515,16.578l-69.105,-14.69c-1.922,-0.418 -3.939,-0.042 -5.585,1.036c-1.658,1.073 -2.811,2.761 -3.224,4.686l-21.152,99.438c-44.258,1.228 -84.046,14.494 -112.837,35.232c-7.468,-7.164 -17.589,-11.591 -28.757,-11.591c-22.965,0 -41.585,18.616 -41.585,41.58c0,16.896 10.095,31.41 24.568,37.918c-0.639,4.135 -0.99,8.328 -0.99,12.576c0,63.977 74.469,115.836 166.33,115.836c91.861,0 166.334,-51.859 166.334,-115.836c0,-4.218 -0.347,-8.387 -0.977,-12.493c14.564,-6.47 24.735,-21.034 24.735,-38.001Zm-119.474,108.193c-20.27,20.241 -59.115,21.816 -70.534,21.816c-11.428,0 -50.277,-1.575 -70.522,-21.82c-3.007,-3.008 -3.007,-7.882 0,-10.889c3.003,-2.999 7.882,-3.003 10.885,0c12.777,12.781 40.11,17.317 59.637,17.317c19.522,0 46.86,-4.536 59.657,-17.321c3.016,-2.999 7.886,-2.995 10.885,0.008c3.008,3.011 3.003,7.882 -0.008,10.889Zm-5.23,-48.781c-16.373,0 -29.701,-13.324 -29.701,-29.698c0,-16.381 13.328,-29.714 29.701,-29.714c16.378,0 29.706,13.333 29.706,29.714c0,16.374 -13.328,29.698 -29.706,29.698Zm-160.386,-29.702c0,-16.381 13.328,-29.71 29.714,-29.71c16.369,0 29.689,13.329 29.689,29.71c0,16.373 -13.32,29.693 -29.689,29.693c-16.386,0 -29.714,-13.32 -29.714,-29.693Z" />
+            </svg>
+        </a>
+    </li>
+</ul>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://sbezo.github.io/">sbezo.github.io</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
+        <path d="M12 6H0l6-6z" />
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu')
+    if (menu) {
+        menu.scrollLeft = localStorage.getItem("menu-scroll-position");
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var mybutton = document.getElementById("top-link");
+    window.onscroll = function () {
+        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
+            mybutton.style.visibility = "visible";
+            mybutton.style.opacity = "1";
+        } else {
+            mybutton.style.visibility = "hidden";
+            mybutton.style.opacity = "0";
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        if (document.body.className.includes("dark")) {
+            document.body.classList.remove('dark');
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            document.body.classList.add('dark');
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = 'copy';
+
+        function copyingDone() {
+            copybutton.innerHTML = 'copied!';
+            setTimeout(() => {
+                copybutton.innerHTML = 'copy';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>
